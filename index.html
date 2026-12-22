@@ -138,7 +138,8 @@ nav a{padding:10px 8px;font-size:15px}
 main{padding-bottom:210px}
 /* icon row */
 .ibar{display:flex;gap:4px;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
-.ibar button{flex:1;min-width:0;min-height:52px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;background:transparent;color:var(--mute)}
+.ibar button,.ibar a{color:var(--mute);text-decoration:none;font-weight:600}
+.ibar button,.ibar a{flex:1;min-width:0;min-height:52px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;background:transparent;color:var(--mute)}
 .ibar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ibar button.on{color:var(--ok)}
 .ibar button[aria-expanded=true]{background:var(--card2);color:var(--ink)}
@@ -386,6 +387,9 @@ X('slegext','פשיטת ברך ברגל אחת','single leg extension','ירך �
 X('backext','פשיטת גו ב-45 מעלות','45 degree back extension','ישבן, ירך אחורית, גב תחתון',0,2.5,'add','ירכיים על הכרית, רגליים מקובעות|יורדים עם גב עליון מעט מעוגל|עולים עם הישבן עד קו ישר, בלי לקשת למעלה','קשת חזקה בסוף התנועה');
 X('hipthrust','היפ ת׳ראסט','barbell hip thrust','ישבן',1,5,'bb','גב עליון על ספסל, מוט עם ריפוד על הירכיים|כפות רגליים ברוחב ירכיים|דוחפים את הירכיים עד קו ישר ועוצרים שנייה|יורדים בשליטה','קשת בגב במקום סיום עם הישבן');
 X('pullthrough','פול ת׳רו בכבל','cable pull through','ישבן, ירך אחורית',0,2.5,'m','גב לכבל נמוך, חבל בין הרגליים|שולחים את הירכיים אחורה עם גב ישר|דוחפים קדימה ומכווצים ישבן','למשוך עם הידיים');
+X('hipadd','קירוב ירכיים במכונה','hip adduction machine','מקרבי הירך (הצד הפנימי)',0,2.5,'m','ישיבה עם גב צמוד, הכריות בצד הפנימי של הברכיים|פותחים את המכונה עד מתיחה נוחה, לא כואבת|מקרבים את הרגליים בשליטה ועוצרים שנייה|חוזרים לאט עד המתיחה','לפתוח רחב מדי בכוח, או לתת למשקל למשוך את הרגליים מהר');
+X('hipabd','הרחקת ירכיים במכונה','hip abduction machine','ישבן (הצד החיצוני)',0,2.5,'m','ישיבה עם הכריות בצד החיצוני של הברכיים|גו זקוף או מעט קדימה, אגן יציב|דוחפים את הברכיים החוצה ועוצרים שנייה|חוזרים לאט בלי שהמשקולות נוגעות','תנופה עם הגו, או טווח קצר מדי');
+X('cableadd','קירוב ירך בכבל בעמידה','standing cable hip adduction','מקרבי הירך (הצד הפנימי)',0,2.5,'m','כבל נמוך עם רצועה על הקרסול הקרוב למכונה, אוחזים במשהו יציב|נותנים לכבל למשוך את הרגל הצידה עד מתיחה קלה|מקרבים את הרגל אל מול הרגל העומדת|חוזרים לאט. רושמים חזרות לכל רגל','להטות את הגו במקום להזיז את הירך');
 X('calf','הרמת עקבים בעמידה','standing calf raise machine','שוק',0,5,'m','כריות על הכתפיים, כרית כף הרגל על המדרגה|יורדים עד מתיחה מלאה ועוצרים שנייה|עולים עד הסוף על קצות האצבעות','קפיצות קצרות בלי מתיחה');
 X('legpresscalf','הרמת עקבים במכונת רגליים','calf press on leg press','שוק',0,5,'m','כרית כף הרגל על קצה הפלטה, ברכיים כמעט ישרות|יורדים עד מתיחה ועוצרים שנייה|דוחפים עד הסוף','טווח קצר');
 X('seatcalf','הרמת עקבים בישיבה','seated calf raise','שוק (סולאוס)',0,2.5,'m','ישיבה, כרית על הברכיים|יורדים עד מתיחה ועוצרים שנייה|עולים עד הסוף','טווח קצר');
@@ -393,6 +397,9 @@ X('abs','כפיפות בטן בכבל','cable crunch','בטן',0,2.5,'m','כרי
 X('hangleg','הרמת רגליים בתלייה','hanging leg raise','בטן, מכופפי ירך',0,0,'bw','תלייה על מוט|מרימים ברכיים או רגליים ישרות ומגלגלים את האגן למעלה|יורדים לאט בלי להתנדנד','תנופה');
 X('abwheel','גלגל בטן','ab wheel rollout','בטן',0,0,'bw','על הברכיים, הגלגל מתחת לכתפיים|מגלגלים קדימה עם בטן מכווצת וגב לא מקושת|חוזרים בשליטה','גב תחתון שנופל לקשת');
 
+// one checked demo video per exercise (YouTube ids)
+const VID={"bench": "lWFknlOTbyM", "dbbench": "O7ECGhZj_Hc", "machpress": "P8Hx90LdGH4", "incdb": "IP4oeKh1Sd4", "incbb": "TT0ZIuESaL0", "incmach": "VesHgJR14E8", "dips": "TrJVszDm7ik", "cablefly": "hrh0K1Oo7Yc", "pecdeck": "3jYo5cMU3d4", "ohp": "rO_iEImwHyo", "bbohp": "KP1sYz2VICk", "machohp": "3R14MnZbcpw", "latraise": "PzsMitRdI_8", "cablelat": "qitQHqNZbeM", "machlat": "pyjvL1DlAfg", "ohtri": "GzmlxvSFE7A", "skull": "S0fmDR60X-o", "dbohtri": "YbX7Wd8jQ-Q", "pushdown": "-zLyUAo1gMw", "csrow": "llFTFDwmGcw", "cablerow": "vwHG9Jfu4sw", "bbrow": "FWJR5Ve8bnQ", "dbrow": "dFzUjzfih7k", "oarow": "_z5NMUxkxxw", "pulldown": "43hWj8mfYGY", "ngpulldown": "8hzVLzu-RJk", "pullup": "eGo4IYlbE5g", "revfly": "3RLqAh8-9Pg", "facepull": "eTCBSFlCJ_s", "rdbfly": "d1QEddtoOq0", "inccurl": "HhHHBj3qTJ4", "ezcurl": "6LrOTcr595A", "hammer": "BRVDS6HVR9Q", "cablecurl": "2MUEL4nL6hA", "squat": "9PV96eMj_m4", "frontsquat": "nmUof3vszxM", "hack": "fE5BWPy7uRc", "legpress": "K5n2vg3oZa4", "rdl": "3VXmecChYYM", "dbrdl": "FQKfr1YDhEk", "deadlift": "p2OPUi4xGrM", "bss": "SkNsa3eBwLA", "walklunge": "Pbmj6xPo-Hw", "rflunge": "sjlsISvHyZs", "seatcurl": "Wy1SwoY2aaQ", "lycurl": "i6m3Vp9H40Y", "nordic": "3-4pKUhkzoQ", "legext": "YyvSfVjQeL0", "slegext": "I1F58vIjbvc", "backext": "OMb1VFQK9Tk", "hipthrust": "pF17m_CXfL0", "pullthrough": "yXopOhzEoeo", "calf": "SVtg-1loH4c", "legpresscalf": "PYZY00hI43w", "seatcalf": "6O5hh1rBtx8", "abs": "ToJeyhydUxU", "hangleg": "Pr1ieGZ5atk", "abwheel": "rqiTPdK1c_I", "hipadd": "MLBm7i341Rw", "hipabd": "OjI5OpV6IWA", "cableadd": "SIQrpq6YnT8"};
+const vurl=L=>VID[L.id]?'https://www.youtube.com/watch?v='+VID[L.id]:yt(L.en);
 // ---------- workouts: slots with default exercise and alternatives ----------
 // rir [lo,hi], rest in seconds
 // ss = key of the superset partner in the same workout
@@ -403,7 +410,7 @@ UA:{n:'עליון A',f:'לחיצה ומשיכה אופקית',x:[
  S_('csrow','csrow',3,8,10,1,2,120,['cablerow','bbrow','dbrow']),
  S_('incdb','incdb',3,8,12,1,2,120,['incbb','incmach']),
  S_('pulldown','pulldown',3,10,12,1,1,120,['ngpulldown','pullup']),
- S_('latraise','latraise',3,12,20,0,1,75,['cablelat','machlat']),
+ S_('latraise','latraise',4,12,20,0,1,75,['cablelat','machlat']),
  S_('ohtri','ohtri',3,10,15,0,1,75,['skull','dbohtri'],'inccurl'),
  S_('inccurl','inccurl',3,10,15,0,1,75,['ezcurl','hammer'],'ohtri')]},
 LA:{n:'תחתון A',f:'סקוואט',x:[
@@ -411,15 +418,15 @@ LA:{n:'תחתון A',f:'סקוואט',x:[
  S_('rdl','rdl',3,8,10,2,2,150,['dbrdl','deadlift']),
  S_('legpress','legpress',2,10,15,1,1,120,['hack','bss']),
  S_('seatcurl','seatcurl',3,10,15,0,1,90,['lycurl','nordic']),
- S_('calf','calf',3,10,15,0,1,60,['legpresscalf','seatcalf'],'latla'),
- S_('latla','machlat',3,12,20,0,1,60,['latraise','cablelat'],'calf'),
+ S_('calf','calf',3,10,15,0,1,60,['legpresscalf','seatcalf'],'addla'),
+ S_('addla','hipadd',3,12,15,0,1,60,['hipabd','cableadd'],'calf'),
  S_('abs','abs',3,10,15,1,1,60,['hangleg','abwheel'])]},
 UB:{n:'עליון B',f:'לחיצה ומשיכה אנכית',x:[
  S_('ohp','ohp',3,6,10,2,2,150,['bbohp','machohp']),
  S_('pullup','pullup',3,6,10,1,2,150,['pulldown','ngpulldown']),
  S_('chest2','machpress',3,8,12,1,1,120,['dips','dbbench','incmach']),
  S_('oarow','oarow',3,10,12,1,1,105,['cablerow','csrow','dbrow']),
- S_('cablelat','cablelat',3,12,20,0,1,75,['latraise','machlat']),
+ S_('cablelat','cablelat',4,12,20,0,1,75,['latraise','machlat']),
  S_('revfly','revfly',3,12,20,0,1,75,['facepull','rdbfly'],'fly'),
  S_('fly','cablefly',2,10,15,0,1,75,['pecdeck','dips'],'revfly'),
  S_('pushdown','pushdown',2,10,15,0,1,60,['ohtri','skull'],'cablecurl'),
@@ -446,7 +453,7 @@ const START={bench:['bench',1],incbb:['bench',.8],dbbench:['bench',.36],incdb:['
 const LIFTS=[['bench','לחיצת חזה'],['squat','סקוואט'],['deadlift','דדליפט'],['press','לחיצת כתפיים במוט']];
 
 // ---------- muscle map for weekly volume: direct = 1, indirect = .5 ----------
-const MUSC={chest:['חזה',10,20],back:['גב (רחב וגב עליון)',10,20],sdelt:['כתף אמצעית',8,20],rdelt:['כתף אחורית',6,14],fdelt:['כתף קדמית',4,12],tri:['יד אחורית',8,16],bi:['יד קדמית',8,16],quads:['ירך קדמית',10,20],hams:['ירך אחורית',8,16],glutes:['ישבן',8,16],calves:['שוק',6,12],abs:['בטן',4,10]};
+const MUSC={chest:['חזה',10,20],back:['גב (רחב וגב עליון)',10,20],sdelt:['כתף אמצעית',8,20],rdelt:['כתף אחורית',6,14],fdelt:['כתף קדמית',4,12],tri:['יד אחורית',8,16],bi:['יד קדמית',8,16],quads:['ירך קדמית',10,20],hams:['ירך אחורית',8,16],glutes:['ישבן',8,16],adds:['מקרבי ירך',4,12],calves:['שוק',6,12],abs:['בטן',4,10]};
 const MW={};(()=>{const g={
 'chest fdelt.5 tri.5':'bench dbbench machpress incdb incbb incmach dips',
 'chest':'cablefly pecdeck',
@@ -457,14 +464,14 @@ const MW={};(()=>{const g={
 'back bi.5':'pulldown ngpulldown pullup',
 'rdelt':'revfly facepull rdbfly',
 'bi':'inccurl ezcurl hammer cablecurl',
-'quads glutes.5':'squat frontsquat hack legpress',
+'quads glutes.5 adds.5':'squat frontsquat hack legpress',
 'hams glutes':'rdl dbrdl',
 'hams.5 glutes back.5':'deadlift',
-'quads glutes':'bss walklunge rflunge',
+'quads glutes adds.5':'bss walklunge rflunge',
 'hams':'seatcurl lycurl nordic',
 'quads':'legext slegext',
 'glutes hams.5':'backext pullthrough',
-'glutes':'hipthrust',
+'glutes':'hipthrust hipabd','adds':'hipadd cableadd',
 'calves':'calf legpresscalf seatcalf',
 'abs':'abs hangleg abwheel'};
 for(const [m,ids] of Object.entries(g)){const w=m.split(' ').map(t=>{const x=t.match(/^([a-z]+)(\.5)?$/);return[x[1],x[2]?.5:1]});for(const id of ids.split(' '))MW[id]=w}})();
@@ -571,9 +578,9 @@ function coach(){const c=COACH[0],el=$('coach');el.textContent='';if(!c||daysAgo
 function recLine(r,L){if(L.u==='bw')return`היום: ${r.s} סטים × ${r.r} חזרות`;if(r.w==null)return`היום: ${r.s} סטים × ${r.r} חזרות, משקל לבחירתך`;return`היום: ${fmtW(r.w)} ק״ג × ${r.r}, ${r.s} סטים`}
 const UNITS={bb:'ק״ג עם המוט',db:'ק״ג ליד',m:'ק״ג',add:'ק״ג נוסף',bw:'ק״ג נוסף'};
 const setsTxt=(sets,L)=>sets.map(x=>L.u==='bw'?String(x.r):fmtW(x.w)+'×'+x.r).join(' · ');
-function howTo(L){return`<details class="sub"><summary>איך עושים את זה</summary><p class="note">שרירים: ${esc(L.m)}</p><ol>${L.how.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol><p><b>טעות נפוצה:</b> ${esc(L.err)}</p><p><a class="ext" href="${yt(L.en)}" target="_blank" rel="noopener">סרטוני הדגמה ביוטיוב (${esc(L.en)})</a></p></details>`}
+function howTo(L){return`<details class="sub"><summary>איך עושים את זה</summary><p class="note">שרירים: ${esc(L.m)}</p><ol>${L.how.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol><p><b>טעות נפוצה:</b> ${esc(L.err)}</p><p><a class="ext" href="${yt(L.en)}" target="_blank" rel="noopener">עוד סרטונים ביוטיוב</a></p></details>`}
 function swapBox(slot,e){const opts=[slot.d,...slot.alt].filter(id=>id!==e.ex),has=e.sets.some(x=>x.done);
- return`<details class="sub"><summary>להחליף תרגיל</summary>${has?'<p class="note">כבר סימנת סטים בתרגיל הזה. אפשר להחליף מהאימון הבא, או לבטל את הסימון.</p>':''}<div class="alt">${opts.map(id=>`<label><input type="radio" name="sw-${slot.k}" value="${id}"${has?' disabled':''}><span>${esc(LIB[id].n)}${id===slot.d?' (המקורי)':''}<small>${esc(LIB[id].m)} · <a class="ext" href="${yt(LIB[id].en)}" target="_blank" rel="noopener">הדגמה</a></small></span></label>`).join('')}</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" data-f="once" style="width:22px;height:22px;min-height:22px"> רק לאימון הזה</label><div class="btns"><button type="button" class="sec" data-a="swap"${has?' disabled':''}>להחליף</button></div></details>`}
+ return`<details class="sub"><summary>להחליף תרגיל</summary>${has?'<p class="note">כבר סימנת סטים בתרגיל הזה. אפשר להחליף מהאימון הבא, או לבטל את הסימון.</p>':''}<div class="alt">${opts.map(id=>`<label><input type="radio" name="sw-${slot.k}" value="${id}"${has?' disabled':''}><span>${esc(LIB[id].n)}${id===slot.d?' (המקורי)':''}<small>${esc(LIB[id].m)} · <a class="ext" href="${vurl(LIB[id])}" target="_blank" rel="noopener">הדגמה</a></small></span></label>`).join('')}</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" data-f="once" style="width:22px;height:22px;min-height:22px"> רק לאימון הזה</label><div class="btns"><button type="button" class="sec" data-a="swap"${has?' disabled':''}>להחליף</button></div></details>`}
 function setRow(x,j){return`<div class="set${x.done?' done':''}" data-i="${j}"><div class="l1"><span class="no">${j+1}${x.done&&x.rir!=null?`<small>R${x.rir}</small>`:''}</span><div class="stp"><button type="button" data-a="w-" aria-label="פחות משקל">−</button><input data-f="w" inputmode="decimal" value="${esc(x.w??'')}" placeholder="ק״ג" aria-label="משקל, סט ${j+1}"><button type="button" data-a="w+" aria-label="יותר משקל">+</button></div><div class="stp"><button type="button" data-a="r-" aria-label="פחות חזרות">−</button><input data-f="r" inputmode="numeric" value="${esc(x.r??'')}" aria-label="חזרות, סט ${j+1}"><button type="button" data-a="r+" aria-label="יותר חזרות">+</button></div><button type="button" class="chk" data-a="done" aria-pressed="${!!x.done}" aria-label="סט ${j+1} בוצע">✓</button></div><div class="l2"><span class="lbl">כמה עוד יכולת?</span><div class="rir" role="group" aria-label="חזרות ברזרבה">${[0,1,2,3,4].map(v=>`<button type="button" data-a="rir" data-v="${v}" aria-pressed="${x.rir===v}">${v===4?'4+':v}</button>`).join('')}</div></div></div>`}
 // only the last logged set asks how many reps were left; the first open set is outlined
 function marks(){for(const el of document.querySelectorAll('.ex[data-k]')){const e=cur.ex[el.dataset.k],l=e.sets.findLastIndex(x=>x.done),n=e.sets.findIndex(x=>!x.done);el.querySelectorAll('.set').forEach((r,j)=>{r.classList.toggle('rq',j===l);r.classList.toggle('now',j===n)})}}
@@ -584,21 +591,21 @@ function cardBody(slot){const e=cur.ex[slot.k],L=LIB[e.ex],t=tgt(slot,e.ex,cur.w
 <div class="colh"><span>סט</span><span title="${esc(UNIT[L.u])}">${UNITS[L.u]}</span><span>חזרות</span><span></span></div>
 ${e.sets.map(setRow).join('')}
 ${iconRow(slot,L)}${panOf[slot.k]?`<div class="pan">${{
- loop:()=>inner(loopBox(slot)),how:()=>inner(howTo(L)),swap:()=>inner(swapBox(slot,e)),
+ loop:()=>inner(loopBox(slot)),swap:()=>inner(swapBox(slot,e)),
  sets:()=>`<div class="btns" style="margin:0"><button type="button" class="sec" data-a="addset">+ סט</button>${tot>1?'<button type="button" class="sec" data-a="delset">− סט אחרון</button>':''}</div>`,
  why:()=>`<div class="tgt">טווח: ${t.s} סטים × ${t.a}–${t.b} חזרות</div>
 ${slot.ss?`<p class="note">סופרסט עם ${esc(LIB[cur.ex[slot.ss].ex].n)}: סט כאן, מיד סט שם, ואז מנוחה. העמוד יעביר אותך בין השניים.</p>`:''}
 ${t.opt?'<p class="note">השבוע אפשר להוסיף סט אחד, אם ההתאוששות טובה.</p>':''}
 <div class="rec">${esc(r.why)}${r.stall?'<span class="stall">'+esc(r.stall)+'</span>':''}</div>
-${last?`<div class="last">בפעם הקודמת (${heD(last.date)}): ${esc(setsTxt(last.sets,L))}</div>`:''}`}[panOf[slot.k]]()}</div>`:''}`}
+${last?`<div class="last">בפעם הקודמת (${heD(last.date)}): ${esc(setsTxt(last.sets,L))}</div>`:''}${inner(howTo(L))}`}[panOf[slot.k]]()}</div>`:''}`}
 function card(slot,i){const e=cur.ex[slot.k],L=LIB[e.ex],t=tgt(slot,e.ex,cur.week,cur.goal),h=histOf(e.ex,cur),r=recommend(e.ex,t,h),last=h.at(-1);
  const dn=e.sets.filter(x=>x.done).length,tot=e.sets.length;
  return`<details class="ex${tot&&dn>=tot?' alldone':''}" data-k="${slot.k}"${openSet.has(slot.k)?' open':''}><summary><span class="sm"><span class="exn">${i+1}. ${esc(L.n)}${slot.ss?'<span class="ssn">סופרסט</span>':''}</span><span class="pl">${esc(e.sets[0]&&e.sets[0].w>0?tot+' × '+(e.sets[0].r??t.a)+' חזרות · '+fmtW(e.sets[0].w)+' '+UNITS[L.u]:planLine(r,t,L))}</span></span><span class="cnt">${dn}/${tot}</span></summary><div class="body">${cardBody(slot)}</div></details>`}
 // one row of icons under the sets; each opens its panel below, one at a time
 const panOf={};
 const inner=h=>h.replace(/^<details[^>]*><summary>[\s\S]*?<\/summary>/,'').replace(/<\/details>$/,'');
-const ICON={loop:['טיימר','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'],why:['משקל','<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>'],how:['הדגמה','<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>'],swap:['החלפה','<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'],sets:['סטים','<path d="M12 5v14M5 12h14"/>']};
-function iconRow(slot){return`<div class="ibar">${Object.entries(ICON).map(([p,[n,g]])=>`<button type="button" data-a="pan" data-p="${p}" aria-expanded="${panOf[slot.k]===p}"${p==='loop'&&loopCfg(slot).auto?' class="on" title="הטיימר החזרתי פעיל"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>${n}</button>`).join('')}</div>`}
+const ICON={loop:['טיימר','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'],why:['הסבר','<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>'],how:['הדגמה','<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>'],swap:['החלפה','<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'],sets:['סטים','<path d="M12 5v14M5 12h14"/>']};
+function iconRow(slot,L){return`<div class="ibar">${Object.entries(ICON).map(([p,[n,g]])=>p==='how'?`<a href="${vurl(L)}" target="_blank" rel="noopener" data-p="how" aria-label="סרטון הדגמה ביוטיוב: ${esc(L.n)}"><svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>${n}</a>`:`<button type="button" data-a="pan" data-p="${p}" aria-expanded="${panOf[slot.k]===p}"${p==='loop'&&loopCfg(slot).auto?' class="on" title="הטיימר החזרתי פעיל"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>${n}</button>`).join('')}</div>`}
 function ordBox(){if(!ordD)return'<div id="ordbox" class="btns" style="margin:0 0 12px"><button type="button" class="sec" data-a="ordopen">שינוי סדר התרגילים</button>'+'</div>';
  const nm=k=>LIB[cur.ex[k].ex].n;
  return`<div id="ordbox" class="card"><h3>סדר התרגילים</h3><div class="ord">${ordD.map((u,i)=>`<div class="u"><span>${i+1}. ${u.map(k=>esc(nm(k))).join(' + ')}${u.length>1?'<small>סופרסט, זזים יחד</small>':''}</span><button type="button" data-a="ordup" data-i="${i}" aria-label="להקדים את ${esc(nm(u[0]))}"${i?'':' disabled'}>↑</button><button type="button" data-a="orddn" data-i="${i}" aria-label="לדחות את ${esc(nm(u[0]))}"${i<ordD.length-1?'':' disabled'}>↓</button></div>`).join('')}</div>
@@ -1000,14 +1007,14 @@ function renderPlan(){const g=goal(),b=blockInfo();
 ${ORDER.map(k=>{const d=DAYS[k];return`<div class="card"><h3>${esc(d.n)}: ${esc(d.f)}</h3><div class="scroll"><table class="stack"><thead><tr><th>תרגיל</th><th>סטים × חזרות</th><th>RIR</th><th>מנוחה</th></tr></thead><tbody>${slotsIn(k,permOrd(k)).map(sl=>{const id=slotEx(k,sl),t=tgt(sl,id,b.wk,g);return`<tr><td>${esc(LIB[id].n)}${id!==sl.d?' (הוחלף)':''}</td><td>${t.s} × ${t.a}–${t.b}</td><td>${t.lo===t.hi?t.lo:t.lo+'–'+t.hi}</td><td>${mmss(t.rest)}</td></tr>`}).join('')}</tbody></table></div></div>`}).join('')}
 <div class="card"><h3>כמה עבודה מקבל כל שריר</h3><p>סטים קשים לכל שריר בסבב אחד של ארבעת האימונים, כלומר בערך שבוע כשמתאמנים 4 פעמים. סט ישיר הוא תרגיל שהשריר הוא העיקרי בו. סט עקיף נספר כחצי, למשל יד אחורית בלחיצת חזה. הטבלה מתעדכנת לפי המטרה ולפי התרגילים שהחלפת.</p>
 ${volHTML(g)}
-<p class="note">הכתף הקדמית מקבלת כמעט את כל העבודה שלה מהלחיצות, ולכן אין לה תרגיל ישיר. הגב התחתון ומקרבי הירך עובדים בדדליפט רומני, בסקוואט ובפשיטת גו.</p></div>
+<p class="note">הכתף הקדמית מקבלת כמעט את כל העבודה שלה מהלחיצות, ולכן אין לה תרגיל ישיר. הגב התחתון עובד בדדליפט רומני, בסקוואט ובפשיטת גו.</p></div>
 <div class="card"><h3>למה התוכנית בנויה ככה</h3><ul>
 <li><b>נפח:</b> 10 עד 20 סטים קשים בשבוע לכל שריר גדול. יותר סטים מוסיפים שריר, אבל התוספת קטנה מסט לסט, אז עדיף להתחיל באמצע הטווח ולהוסיף רק כשההתקדמות נעצרת.</li>
 <li><b>תדירות:</b> כל שריר עובד פעמיים בסבב. כשהנפח שווה, תדירות גבוהה יותר כמעט לא משנה, אבל פעמיים מאפשר לחלק את הסטים כך שכולם יהיו איכותיים.</li>
 <li><b>עצימות:</b> לעצור חזרה או שתיים לפני כשל בונה שריר כמעט כמו כשל, עם פחות עייפות. לכן המורכבים ב-1 עד 2 RIR והבידוד עד 0 עד 1.</li>
 <li><b>טווח תנועה ומתיחה:</b> תרגילים שעובדים את השריר במצב מוארך בונים יותר. לכן יש פשיטת מרפק מעל הראש, כפיפת מרפק על ספסל משופע, כפיפת ברך בישיבה בשני אימוני הרגליים, סקוואט בולגרי ודדליפט רומני.</li>
 <li><b>איזון:</b> משיכה מול לחיצה בערך 1:1 לטובת הכתפיים. לכתף האמצעית ולכתף האחורית יש עבודה ישירה בכל סבב, כי הן מקבלות מעט מהתרגילים הגדולים והן שקובעות את רוחב הכתפיים.</li>
-<li><b>סופרסטים:</b> זוגות של שרירים שלא מפריעים אחד לשני (יד אחורית ויד קדמית, שוק וכתף, כתף אחורית וחזה) מקצרים את האימון בלי לפגוע בתוצאה. התרגילים הכבדים נשארים בסטים רגילים עם מנוחה מלאה.</li>
+<li><b>סופרסטים:</b> זוגות של שרירים שלא מפריעים אחד לשני (יד אחורית ויד קדמית, שוק ומקרבי ירך, כתף אחורית וחזה) מקצרים את האימון בלי לפגוע בתוצאה. התרגילים הכבדים נשארים בסטים רגילים עם מנוחה מלאה.</li>
 <li><b>ריצה:</b> ריצה קלה של 20 עד 40 דקות לא פוגעת בבניית שריר. עדיף לא באותו יום עם תחתון, או לפחות 6 שעות אחריו.</li></ul>
 <p class="note">מקורות עיקריים: Pelland ועמיתים 2024 על נפח ותדירות, Refalo ועמיתים 2024 על כשל, Maeo ועמיתים 2021 ו-2023 על כפיפת ברך בישיבה ופשיטה מעל הראש, Wolf ועמיתים 2023 על אימון במתיחה, Schumann ועמיתים 2022 על שילוב ריצה וכוח.</p></div>
 <div class="card"><h3>חימום</h3><p>5 דקות אופניים או חתירה קלה. לפני התרגיל הראשון: 2 עד 3 סטי חימום עולים (למשל 50%, 70%, 85% ממשקל העבודה) עם מעט חזרות. סטי חימום לא רושמים.</p></div>
