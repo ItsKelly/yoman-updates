@@ -279,7 +279,7 @@ th{color:var(--mute);font-weight:600}
  <div class="card">
   <h3>גרסה ועדכונים</h3>
   <p class="note" id="uver"></p>
-  <div class="btns"><button class="sec" id="ucheck" type="button">בדיקת עדכון</button></div>
+  <div class="btns"><button class="sec" id="ucheck" type="button">בדיקת עדכון</button><button class="q" id="uback" type="button">חזרה לגרסה הקודמת</button><button class="q" id="urest" type="button">שחזור נתונים מלפני העדכון</button></div>
  </div>
  <div class="card">
   <h3>גיבוי</h3>
@@ -1026,9 +1026,13 @@ $('ntest').addEventListener('click',()=>{YN.act('test');toast('נעל את המ�
 function volDraw(){for(const b of $('vol').children)b.setAttribute('aria-pressed',String(+b.dataset.v===YN.num('vol',2)))}volDraw();
 $('vol').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){YN.setNum('vol',+b.dataset.v);volDraw();YN.act('snd2')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(b)YN.act(b.dataset.snd)});
+// ---------- sounds, notification and bubble: change here, no new app needed (web/config.json is the built-in copy) ----------
+const CONFIG=/*CONFIG*/{"sounds": {"go": {"bells": [[0, 659.26, 0.8, 0.5], [0.2, 783.99, 0.8, 0.5], [0.4, 1046.5, 1, 0.75]], "vibrate": [0, 90, 110, 140], "strength": 180}, "over": {"bells": [[0, 523.25, 1, 0.7], [0.38, 392, 1, 0.95]], "vibrate": [0, 220], "strength": 150}}, "notes": {"rest": {"title": "מנוחה", "text": "הבא: {name} · סט {set} · {txt}", "actions": [["להתחיל עכשיו", "skip"], ["✓ לרשום קודם", "log", "pending"], ["השהיה", "pause", "clean"], ["עצירה", "stop"]]}, "work": {"title": "{name} · סט {set}", "text": "{txt}", "actions": [["סיימתי ✓", "done"], ["השהיה", "pause"], ["עצירה", "stop"]]}, "ready": {"title": "עכשיו: {name} · סט {set}", "text": "{txt}", "actions": [["סיימתי ✓", "done"], ["✓ לרשום קודם", "log", "pending"], ["עצירה", "stop"]]}, "finished": {"title": "כל הסטים הסתיימו", "text": "לחץ כדי לסיים ולקבל ניתוח", "actions": [["✓ לרשום קודם", "log", "pending"], ["סגירה", "stop"]]}, "paused": {"title": "מושהה · {left}", "text": "{name} · סט {set} · {txt}", "actions": [["המשך", "pause"], ["עצירה", "stop"]]}}, "bubble": {"rest": {"color": "#f01c1714", "small": "מנוחה", "buttons": [["השהיה", "pause"], ["+30", "plus"], ["עצירה", "stop"], ["יומן", "open"]]}, "work": {"color": "#f016794a", "small": "סיימתי ✓"}, "ready": {"color": "#f016794a", "big": "סט {set}", "small": "סיימתי ✓"}, "paused": {"color": "#f05a524c", "small": "מושהה", "resume": "המשך"}}}/*END*/;
+if(YN.setConfig)YN.setConfig(JSON.stringify(CONFIG));
 // ---------- updates ----------
+$('uback').hidden=$('urest').hidden=!YN.back;$('uback').addEventListener('click',e=>{if(arm(e.target,'לחזור? לחץ שוב'))YN.back()});$('urest').addEventListener('click',e=>{if(arm(e.target,'להחליף את הנתונים? לחץ שוב'))YN.restore()});
 window.onUpdate=()=>{const u=JSON.parse(YN.update()),b=$('upd');$('uver').textContent='גרסה '+u.web+' ('+u.app+')'+({checking:' · בודק…',latest:' · מעודכן',error:' · אין חיבור, נסה שוב',loading:' · מוריד…'}[u.status]||'');
- const t=u.status==='web'?'גרסה חדשה מוכנה':u.status==='apk'?'יש עדכון לאפליקציה':'';b.innerHTML=t?`<div class="upd"><span>${t}</span><button type="button">${u.status==='web'?'טעינה':'התקנה'}</button></div>`:'';if(t)$('uver').textContent+=' · '+t};
+ const t=u.status==='web'?'גרסה חדשה מוכנה':u.status==='apk'?'יש עדכון לאפליקציה':'';b.innerHTML=t?`<div class="upd"><span>${t}${u.notes?'<br><small>'+esc(u.notes)+'</small>':''}</span><button type="button">${u.status==='web'?'טעינה':'התקנה'}</button></div>`:'';if(t)$('uver').textContent+=' · '+t};
 $('upd').addEventListener('click',e=>{if(e.target.closest('button'))YN.applyUpdate()});
 $('ucheck').addEventListener('click',()=>{YN.checkUpdate(true)});onUpdate();
 $('nexp').addEventListener('click',()=>YN.ask('export'));$('nimp').addEventListener('click',()=>YN.ask('import'));nPerms();
