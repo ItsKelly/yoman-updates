@@ -1,0 +1,45 @@
+# page tests, with a JS stand-in for the native engine that follows Engine.java
+import json,datetime
+from playwright.sync_api import sync_playwright
+T=datetime.date.today().isoformat()
+def st(n,d,r,w,rir=None):return [dict(w=w,r=r,rir=rir,done=i<d) for i in range(n)]
+seed={"settings/main":{"swaps":{"UA.csrow":"bbrow","UA.incdb":"incbb"}},"sessions/"+T+"_UA":dict(id=T+"_UA",date=T,day="UA",week=1,block=1,goal="muscle",note="",done=False,startedAt=1,savedAt=2,ex=dict(bench=dict(ex="bench",sets=st(3,0,7,25,1)),csrow=dict(ex="bbrow",sets=st(3,2,8,40)),incdb=dict(ex="incbb",sets=st(3,2,8,60)),pulldown=dict(ex="pulldown",sets=st(3,0,10,None)),latraise=dict(ex="latraise",sets=st(3,0,12,None)),ohtri=dict(ex="ohtri",sets=st(3,0,10,None)),inccurl=dict(ex="inccurl",sets=st(3,0,10,None))))}
+MOCK='''(()=>{const S=sessionStorage;if(!S.db)S.db=SEED;const D=()=>JSON.parse(S.db),W=d=>{S.db=JSON.stringify(d)};let s=JSON.parse(S.st||'{"phase":"idle","items":[],"pending":[]}');const sv=()=>S.st=JSON.stringify(s),now=()=>Date.now();
+const go=()=>{const i=s.items[0];s.start=now();if(i.auto){s.phase='work';s.end=now()+i.work*1000}else{s.phase='ready';s.end=0}},rest=()=>{if(!s.items[0].rest)return go();s.phase='rest';s.start=now();s.end=now()+s.items[0].rest*1000};
+const mark=i=>{const d=D(),x=d['sessions/'+s.sid];x.ex[i.k].sets[i.j].done=true;x.savedAt=now();W(d)};
+const next=l=>{const i=s.items.shift();l?mark(i):s.pending.push(i);if(!s.items.length){s.phase='finished';s.start=now()}else rest()};
+const ev=()=>{sv();setTimeout(()=>window.onNative&&onNative(),0)};
+window.YNative={all:()=>S.db,put:(p,j)=>{const d=D();d[p]=JSON.parse(j);W(d)},del:p=>{const d=D();delete d[p];W(d)},state:()=>JSON.stringify(s),
+begin:(sid,q,h)=>{s={sid,phase:'x',items:JSON.parse(q),pending:[]};if(!s.items.length){s.phase='finished';s.start=now()}else h==='rest'?rest():go();sv()},
+queue:q=>{const e=!s.items.length;s.items=JSON.parse(q);if(!s.items.length){s.phase='finished';s.start=now()}else if(e)go();sv()},
+act:a=>{if(a==='done')next(true);if(a==='skip')go();if(a==='plus')s.end+=30000;if(a==='pause'){if(s.paused){s.end+=now()-s.paused;s.paused=0}else s.paused=now()}if(a==='stop')s={phase:'idle',items:[],pending:[]};ev()},pref:k=>S['p'+k]==='1',setPref:(k,v)=>S['p'+k]=v?'1':'0',num:(k,d)=>+(S['n'+k]||d),setNum:(k,v)=>S['n'+k]=v,update:()=>JSON.stringify(window.__u||{web:2,app:2,status:'latest'}),checkUpdate:()=>{},applyUpdate:()=>window.__ap=1,booted:()=>window.__bt=1,perms:()=>'o',ask:k=>window.__ask=k,__exp:()=>{s.phase==='work'?next(false):go();ev()}}})()'''.replace('SEED',json.dumps(json.dumps(seed)))
+with sync_playwright() as p:
+    b=p.chromium.launch();c=b.new_context(viewport=dict(width=384,height=800));g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)));bad=[]
+    def rt(r):
+        q=r.request.url.split('/',3)[3]
+        r.fulfill(path='web/'+q) if r.request.url.startswith('https://yoman.local/') else (bad.append(r.request.url),r.abort())
+    c.route('**/*',rt);c.add_init_script(MOCK)
+    g.goto('https://yoman.local/index.html');g.wait_for_timeout(600)
+    S=lambda:g.evaluate("(()=>{const s=JSON.parse(YNative.state());return [s.phase,s.items.length,s.items.slice(0,1).map(i=>[i.k,i.j,i.rest,i.auto,i.txt]),s.pending.length]})()")
+    bar=lambda:[g.inner_text(x) for x in ('#rtm','#rlb','#rnx','#prim')] if g.locator('#rest').is_visible() else g.inner_text('#prim')
+    sc=lambda:g.evaluate("[document.documentElement.scrollHeight,innerHeight,document.querySelector('.fx .ibar')?.getBoundingClientRect().bottom|0,document.getElementById('dock').getBoundingClientRect().top|0]")
+    shot=lambda n:g.screenshot(path=f'out/{n}.png')
+    print('resumed',bar(),g.inner_text('.fx h2'),g.evaluate("__bt"));print('scroll/fit',sc());shot('s1')
+    g.click('#prim');g.wait_for_timeout(400);print('started',S(),bar());shot('s2')
+    g.click('#prim');g.wait_for_timeout(400);print('done',S(),bar(),g.locator('.set.done').count(),g.locator('.set.rq:visible .rir').count());shot('s3')
+    g.click('.set.rq [data-a=rir][data-v="2"]');print('rir',g.inner_text('.set[data-i="0"] .no').replace('\n','/'))
+    g.click('#cpause');g.wait_for_timeout(1300);a=g.inner_text('#rtm');g.wait_for_timeout(1200);print('paused',a==g.inner_text('#rtm'),bar());g.click('#cpause');g.wait_for_timeout(300)
+    g.click('#cstop');g.wait_for_timeout(400);print('stopped',S()[0],bar());g.click('#prim');g.wait_for_timeout(300);print('resume',S())
+    g.click('[data-a=fgo][aria-label="התרגיל הבא"]');g.wait_for_timeout(200);print('browse',g.inner_text('.fx h2'))
+    g.click('.fx [data-p=swap]');print('panel',g.inner_text('.fx .pan')[:40].replace('\n',' '));g.click('.fx [data-p=swap]')
+    g.click('#flist');g.wait_for_timeout(200);print('list',g.locator('.ex[data-k]').count());shot('s4');g.click('[data-a=ordopen]');g.click('[data-a=ordup][data-i="3"]');g.click('[data-a=ordday]');g.wait_for_timeout(300);print('order',S()[2])
+    g.evaluate('nativeBack()');g.wait_for_timeout(200)
+    n=0
+    while S()[0]!='finished' and n<80:g.evaluate("YNative.act(JSON.parse(YNative.state()).phase==='rest'?'skip':'done')");g.wait_for_timeout(50);n+=1
+    g.wait_for_timeout(400);print('all',S(),bar(),g.inner_text('#fcnt'));shot('s5');g.click('#prim');g.wait_for_timeout(400);print(g.inner_text('#analysis')[:40].replace('\n',' '),S()[0],g.locator('#ftb').is_visible(),g.locator('header').is_visible())
+    g.click('#analysis [data-a=next]');g.wait_for_timeout(300);print('next',g.locator('.chips [aria-pressed=true]').first.inner_text(),bar());shot('s6')
+    g.click('#prim');g.wait_for_timeout(300);print('start2',S(),bar());g.click('#flist');g.click('#wcancel');g.click('#wcancel');g.wait_for_timeout(500);print('cancel',S()[0],bar(),g.evaluate("Object.keys(JSON.parse(YNative.all())).length"))
+    g.evaluate("__u={web:2,app:2,status:'web'};onUpdate()");print('banner',g.inner_text('#upd').replace('\n',' '));g.click('#upd button');print(g.evaluate('__ap'));shot('s7')
+    g.click('a[href="#me"]');g.wait_for_timeout(200);g.locator('#vol').scroll_into_view_if_needed();g.click('#vol [data-v="3"]');shot('s8')
+    for t in ['run','progress','plan']:g.click(f'a[href="#{t}"]')
+    print('errors',er,'external',bad,g.evaluate('document.documentElement.scrollWidth'))

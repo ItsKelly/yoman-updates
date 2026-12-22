@@ -1,0 +1,12 @@
+# build.sh [out.apk]: builds the app from java/, res/, web/. TEST=1 adds testjava/. Needs sdk + key.jks + key.pass
+set -e
+cd "$(dirname "$0")"; S=${ANDROID_HOME:-/home/claude/sdk}; BT=$S/build-tools/36.0.0; J=$S/platforms/android-36/android.jar
+rm -rf out; mkdir -p out/assets out/gen; cp -r web/. out/assets/; [ -n "$PAGE" ] && cp "$PAGE" out/assets/index.html
+M=AndroidManifest.xml; X=java
+if [ -n "$TEST" ]; then sed 's#</application>#<receiver android:name=".Dbg" android:exported="true"/></application>#' $M > out/M.xml; M=out/M.xml; X="java testjava"; fi
+$BT/aapt2 compile --dir res -o out/res.zip
+$BT/aapt2 link -I $J --manifest $M -A out/assets --java out/gen -o out/u.apk out/res.zip --min-sdk-version 33 --target-sdk-version 34
+javac -nowarn --release 17 -cp $J -d out/cls $(find $X out/gen -name '*.java') 2>&1 | { grep -vE 'Picked up|^Note' || true; }
+$BT/d8 --release --min-api 33 --lib $J --output out $(find out/cls -name '*.class') 2>&1 | { grep -v 'Picked up' || true; }
+(cd out && zip -q u.apk classes.dex); $BT/zipalign -f 4 out/u.apk out/a.apk
+$BT/apksigner sign --ks key.jks --ks-pass file:key.pass --out ${1:-out/yoman.apk} out/a.apk 2>&1 | { grep -v 'Picked up' || true; }
