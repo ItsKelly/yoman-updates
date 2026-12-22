@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>יומן אימונים</title>
+<title>עוד סט</title>
 <meta name="claude:search" content="יומן אימונים אישי לחדר כושר וריצה, בעברית ומותאם לטלפון. רישום בזמן אמת של משקל, חזרות ו-RIR בכל סט עם כפתורי פלוס ומינוס וטיימר מנוחה, ניתוח אחרי כל אימון עם המלצה למשקל ולחזרות בפעם הבאה, המלצה למרחק ולקצב בריצה, החלפת תרגילים בחלופות, הסבר וסרטון לכל תרגיל, בחירת מטרה (מסה, חיטוב, כוח), רוטציה של ארבעה אימונים בלי ימים קבועים וגרף התקדמות. נראה כמו אפליקציית מעקב בסגנון Hevy או Strong עם פס עליון אדום.">
 <style>@font-face{font-family:Rubik;font-weight:500;src:url(fonts/rubik-hebrew-500-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:Rubik;font-weight:500;src:url(fonts/rubik-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}@font-face{font-family:Rubik;font-weight:700;src:url(fonts/rubik-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:Rubik;font-weight:700;src:url(fonts/rubik-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}@font-face{font-family:Rubik;font-weight:800;src:url(fonts/rubik-hebrew-800-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:Rubik;font-weight:800;src:url(fonts/rubik-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}@font-face{font-family:Assistant;font-weight:400;src:url(fonts/assistant-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:Assistant;font-weight:400;src:url(fonts/assistant-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}@font-face{font-family:Assistant;font-weight:600;src:url(fonts/assistant-hebrew-600-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:Assistant;font-weight:600;src:url(fonts/assistant-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}@font-face{font-family:Assistant;font-weight:700;src:url(fonts/assistant-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:Assistant;font-weight:700;src:url(fonts/assistant-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}</style>
 <style>
@@ -90,8 +90,10 @@ button:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 .rir,#rplus{direction:ltr}
 header{padding:10px 14px 0}
-header h1{font-size:20px;display:none}
-.wk{margin:2px 0 8px;font-size:15px;justify-content:space-between}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}header .coach,header nav{flex-basis:100%}
+header h1{font-size:21px;display:flex;align-items:center;gap:7px}header h1 svg{width:30px;height:30px}
+.wk{margin:0 auto 0 0;margin-inline:auto 0;font-size:14px}
+nav{margin-top:6px}
 nav a{padding:10px 8px;font-size:15px}
 #ftb{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg);position:sticky;top:0;z-index:4;border-bottom:1px solid var(--line)}
 #ftb[hidden]{display:none}
@@ -201,7 +203,7 @@ th{color:var(--mute);font-weight:600}
 </head>
 <body>
 <header><div class="wrap">
-<h1>יומן אימונים</h1>
+<h1><svg viewBox="22.0 22.0 64 64" aria-hidden="true"><path d="M27.5,54 A26.5,26.5 0 0,1 54,27.5" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="6"/><path d="M54,27.5 A26.5,26.5 0 1,1 27.5,54" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-8.5,-2.8 h17.0 a0.5,0.5 0 0 1 0.5,0.5 v4.6 a0.5,0.5 0 0 1 -0.5,0.5 h-17.0 a0.5,0.5 0 0 1 -0.5,-0.5 v-4.6 a0.5,0.5 0 0 1 0.5,-0.5z M-12.6,-13 h2.2 a2.4,2.4 0 0 1 2.4,2.4 v21.2 a2.4,2.4 0 0 1 -2.4,2.4 h-2.2 a2.4,2.4 0 0 1 -2.4,-2.4 v-21.2 a2.4,2.4 0 0 1 2.4,-2.4z M10.4,-13 h2.2 a2.4,2.4 0 0 1 2.4,2.4 v21.2 a2.4,2.4 0 0 1 -2.4,2.4 h-2.2 a2.4,2.4 0 0 1 -2.4,-2.4 v-21.2 a2.4,2.4 0 0 1 2.4,-2.4z M-19,-8 h1 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-1 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2z M18,-8 h1 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-1 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2z" fill="#fff" transform="translate(54 54) rotate(-45) scale(.88)"/></svg>עוד סט</h1>
 <div class="wk" id="wk">טוען…</div>
 <div class="coach" id="coach"></div>
 <nav id="nav"><a href="#log">אימון</a><a href="#run">ריצה</a><a href="#progress">התקדמות</a><a href="#me">הנתונים שלי</a><a href="#plan">התוכנית</a></nav>
