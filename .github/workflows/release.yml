@@ -1,0 +1,51 @@
+name: release
+on:
+  push: {branches: [main], paths: ['src/**', '.github/workflows/release.yml']}
+  workflow_dispatch:
+concurrency: release
+permissions: {contents: write}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: page tests
+        working-directory: src
+        run: pip install -q playwright && playwright install --with-deps chromium > /dev/null && mkdir -p out && python3 tw.py | tee /tmp/tw && grep -q "^errors \[\]" /tmp/tw
+      - name: test build, and the same app one version ahead
+        working-directory: src
+        run: |
+          keytool -genkeypair -keystore key.jks -alias t -keyalg RSA -validity 99 -storepass testtest -dname CN=test; printf testtest > key.pass
+          mkdir next; cp web/web.txt /tmp/v; cp web/index.html /tmp/i; echo $(($(cat /tmp/v)+1)) > web/web.txt
+          sed -i 's#<div id="upd"></div>#<div id="upd"></div><p>בדיקת עדכון מוצלחת</p>#;s#<div id="workout"></div>#<p>בדיקת עדכון מוצלחת</p><div id="workout"></div>#' web/index.html
+          bash pack.sh next; cp /tmp/v web/web.txt; cp /tmp/i web/index.html; TEST=1 bash build.sh
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: {api-level: 35, target: google_apis, arch: x86_64, profile: pixel_6, working-directory: src, disable-animations: true, script: python3 ci/device.py}
+      - name: keep the screenshots on the shots branch
+        if: always()
+        working-directory: src
+        run: |
+          [ -d shots ] || exit 0; cd shots; git init -qb shots; git add .; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    env: {KEY: '${{ secrets.YOMAN_KEY }}', PASS: '${{ secrets.YOMAN_PASS }}'}
+    steps:
+      - if: env.KEY == ''
+        run: echo "::notice::No signing key yet (secrets YOMAN_KEY, YOMAN_PASS), so nothing was released."
+      - if: env.KEY != ''
+        uses: actions/checkout@v4
+      - if: env.KEY != ''
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          cp -r src /tmp/src; cd /tmp/src; echo "$KEY" | base64 -d > key.jks; printf '%s' "$PASS" > key.pass
+          was=$(python3 -c "import json;d=json.load(open('$GITHUB_WORKSPACE/latest.json'));print(d['web'],d['apk'])"); now="$(cat web/web.txt) $(grep -oP 'versionCode="\K\d+' AndroidManifest.xml)"
+          if [ "$was" = "$now" ]; then echo "::notice::Version not raised, nothing to release."; exit 0; fi
+          bash pack.sh "$GITHUB_WORKSPACE"; cd "$GITHUB_WORKSPACE"; git add index.html yoman.apk latest.json
+          git -c user.name=release -c user.email=release@users.noreply.github.com commit -qm "Release $now"; git push -q

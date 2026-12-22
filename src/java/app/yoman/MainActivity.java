@@ -7,13 +7,13 @@ public final class MainActivity extends Activity{
    @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail d){if(crashes++<2)recreate();else say("היומן לא נטען. סגור את האפליקציה ופתח שוב.");return true;}
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){Uri u=r.getUrl();if(!"yoman.local".equals(u.getHost()))return null;String p=u.getPath().substring(1);try{if(p.equals("index.html"))return new WebResourceResponse("text/html","utf-8",Updater.page(getApplicationContext()));return new WebResourceResponse(p.endsWith(".html")?"text/html":"font/woff2",p.endsWith(".html")?"utf-8":null,getAssets().open(p));}catch(IOException e){return new WebResourceResponse("text/plain","utf-8",404,"Not found",null,new ByteArrayInputStream(new byte[0]));}}
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){Uri u=r.getUrl();if("yoman.local".equals(u.getHost()))return false;if("https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(ActivityNotFoundException e){}return true;}});
-  Updater.starting(this);w.loadUrl(HOME);Updater.check(this,false);
+  Updater.starting(this);w.loadUrl(HOME);
   if(checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=0)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);}
  static void changed(){if(me!=null)me.runOnUiThread(()->{if(me!=null)me.w.evaluateJavascript("window.onNative&&onNative()",null);});}
  static void js(String s){if(me!=null)me.runOnUiThread(()->{if(me!=null)me.w.evaluateJavascript(s,null);});}
  @Override protected void onNewIntent(Intent i){super.onNewIntent(i);if(i.hasExtra(android.content.pm.PackageInstaller.EXTRA_STATUS)){int s=i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,1);if(s==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)startActivity(i.getParcelableExtra(Intent.EXTRA_INTENT,Intent.class));else if(s!=0)say("העדכון לא הותקן. ייתכן שהחוסם האוטומטי של סמסונג פעיל.");}}
  private void bubble(){if(TimerService.live!=null)TimerService.live.refresh();}
- @Override protected void onStart(){super.onStart();visible=true;bubble();changed();}
+ @Override protected void onStart(){super.onStart();visible=true;bubble();changed();Updater.check(this,false);}
  @Override protected void onStop(){visible=false;bubble();super.onStop();}
  @Override protected void onDestroy(){if(me==this)me=null;w.destroy();super.onDestroy();}
  @Override public void onBackPressed(){w.evaluateJavascript("window.nativeBack?nativeBack():false",r->{if(!"true".equals(r))moveTaskToBack(true);});}
@@ -37,6 +37,9 @@ public final class MainActivity extends Activity{
   @JavascriptInterface public String update(){return Updater.state(c);}
   @JavascriptInterface public void checkUpdate(boolean now){Updater.check(c,now);}
   @JavascriptInterface public void applyUpdate(){runOnUiThread(()->{if(Updater.apply(MainActivity.this))recreate();});}
+  @JavascriptInterface public void setConfig(String j){Conf.set(c,j);}
+  @JavascriptInterface public void back(){runOnUiThread(()->{if(Updater.back(MainActivity.this))recreate();else say("אין גרסה קודמת לחזור אליה.");});}
+  @JavascriptInterface public void restore(){runOnUiThread(()->{int n=Updater.restore(MainActivity.this);say(n<0?"אין עדיין גיבוי אוטומטי.":"שוחזרו "+n+" רשומות מהגיבוי האוטומטי.");if(n>0)w.reload();});}
   @JavascriptInterface public void booted(){Updater.booted(c);}
   @JavascriptInterface public String perms(){return (Settings.canDrawOverlays(c)?"o":"")+(getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())?"b":"")+(checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==0?"n":"");}
   @JavascriptInterface public void ask(String k){runOnUiThread(()->{Uri u=Uri.parse("package:"+getPackageName());try{switch(k){

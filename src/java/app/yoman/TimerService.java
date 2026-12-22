@@ -23,17 +23,14 @@ public final class TimerService extends Service{
   getSystemService(NotificationManager.class).notify(1,note());bubble.update();}
  private PendingIntent pi(String a){return PendingIntent.getForegroundService(this,a.hashCode(),new Intent(this,TimerService.class).setAction(a),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);}
  private Notification.Action act(String t,String a){return new Notification.Action.Builder(null,t,pi(a)).build();}
- static String label(JSONObject i){return i==null?"":i.optString("name")+" · סט "+(i.optInt("j")+1);}
- private Notification note(){JSONObject i=e.item();Notification.Builder b=new Notification.Builder(this,"timer").setSmallIcon(R.drawable.ic_n).setColor(0xffd6392a).setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_STOPWATCH).setVisibility(Notification.VISIBILITY_PUBLIC).setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+ private Notification note(){JSONObject i=e.item();String ph=e.paused>0?"paused":e.phase;long q=Math.max(0,(e.end-(e.paused>0?e.paused:System.currentTimeMillis())+999)/1000);String left=String.format(java.util.Locale.US,"%d:%02d",q/60,q%60);JSONObject c=Conf.get(this,"notes",ph);
+  Notification.Builder b=new Notification.Builder(this,"timer").setSmallIcon(R.drawable.ic_n).setColor(0xffd6392a).setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_STOPWATCH).setVisibility(Notification.VISIBILITY_PUBLIC).setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
    .setContentIntent(PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE));
-  Bundle x=new Bundle();x.putBoolean("android.requestPromotedOngoing",true);b.addExtras(x);String t,s;
-  if(e.paused>0){long q=Math.max(0,(e.end-e.paused+999)/1000);t="מושהה · "+String.format(java.util.Locale.US,"%d:%02d",q/60,q%60);s=label(i)+" · "+i.optString("txt");b.setShowWhen(false).addAction(act("המשך","pause")).addAction(act("עצירה","stop"));}
-  else switch(e.phase){
-   case"rest":t="מנוחה";s="הבא: "+label(i)+" · "+i.optString("txt");b.setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true).setWhen(e.end);b.addAction(act("להתחיל עכשיו","skip"));b.addAction(e.pendingCount()>0?act("✓ לרשום קודם","log"):act("השהיה","pause"));b.addAction(act("עצירה","stop"));break;
-   case"work":t=label(i);s=i.optString("txt");b.setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true).setWhen(e.end);b.addAction(act("סיימתי ✓","done")).addAction(act("השהיה","pause")).addAction(act("עצירה","stop"));break;
-   case"ready":t="עכשיו: "+label(i);s=i.optString("txt");b.setShowWhen(false);b.addAction(act("סיימתי ✓","done"));if(e.pendingCount()>0)b.addAction(act("✓ לרשום קודם","log"));b.addAction(act("עצירה","stop"));break;
-   case"finished":t="כל הסטים הסתיימו";s="לחץ כדי לסיים ולקבל ניתוח";b.setShowWhen(false);if(e.pendingCount()>0)b.addAction(act("✓ לרשום קודם","log"));b.addAction(act("סגירה","stop"));break;
-   default:t="יומן אימונים";s="";b.setShowWhen(false);}
-  return b.setContentTitle(t).setContentText(s).setStyle(new Notification.BigTextStyle().bigText(s)).build();}
+  Bundle x=new Bundle();x.putBoolean("android.requestPromotedOngoing",true);b.addExtras(x);
+  if(e.timed())b.setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true).setWhen(e.end);else b.setShowWhen(false);
+  // [label, action, "pending" = only with an unlogged set, "clean" = only without one]; Android shows the first three
+  org.json.JSONArray a=c.optJSONArray("actions");int n=0;if(a!=null)for(int k=0;k<a.length()&&n<3;k++){org.json.JSONArray y=a.optJSONArray(k);if(y==null||!ACTS.contains(y.optString(1)))continue;String w=y.optString(2);if(w.equals("pending")&&e.pendingCount()==0||w.equals("clean")&&e.pendingCount()>0)continue;b.addAction(act(y.optString(0),y.optString(1)));n++;}
+  String s=Conf.fill(c.optString("text"),i,left);return b.setContentTitle(Conf.fill(c.optString("title","יומן אימונים"),i,left)).setContentText(s).setStyle(new Notification.BigTextStyle().bigText(s)).build();}
+ static final java.util.Set<String> ACTS=java.util.Set.of("done","skip","plus","pause","log","stop");
  @Override public void onDestroy(){h.removeCallbacksAndMessages(null);bubble.hide();if(wl.isHeld())wl.release();live=null;}
 }
