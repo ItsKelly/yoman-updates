@@ -793,7 +793,7 @@ function nQueue(from,skip){const real=cur,out=[];cur=JSON.parse(JSON.stringify(r
  const xs=curX(),sl=k=>xs.find(x=>x.k===k),dn=k=>cur.ex[k].sets.filter(x=>x.done).length;let prev=from&&sl(from)?from:null;
  for(let g=0;g<200;g++){const n=nextUp(prev);if(!n)break;const s=sl(n.k),e=cur.ex[n.k],L=LIB[e.ex],x=e.sets[n.j],c=loopCfg(s),near=prev&&(prev===n.k||sl(prev).ss===n.k),hop=near&&prev!==n.k&&dn(n.k)<dn(prev);
   const rest=!prev?0:hop?HOPS:near?loopCfg(sl(prev)).rest:tgt(sl(prev),cur.ex[prev].ex,cur.week,cur.goal).rest;
-  out.push({k:n.k,j:n.j,name:L.n,txt:(L.u==='bw'||x.w==null?'':fmtW(x.w)+' ק״ג × ')+(x.r??'')+(L.u==='bw'?' חזרות':x.w==null?' חזרות, משקל לבחירתך':''),rest,work:c.work,auto:!!(near&&c.auto)});x.done=true;prev=n.k}}finally{cur=real}return out}
+  out.push({k:n.k,j:n.j,name:L.n,txt:(L.u==='bw'||x.w==null?'':fmtW(x.w)+' ק״ג × ')+(x.r??'')+(L.u==='bw'?' חזרות':x.w==null?' חזרות':''),rest,work:c.work,auto:!!(near&&c.auto)});x.done=true;prev=n.k}}finally{cur=real}return out}
 function nSaveNow(){if(cur._new){delete cur._new;cur.startedAt=Date.now()}const d=JSON.parse(JSON.stringify({...cur,savedAt:Date.now()}));SES[d.id]=d;NDB.collection('sessions').doc(d.id).set(d)}
 function nBegin(from,how,force){if(cur._new)openSet=new Set();nSaveNow();nFrom=from;const q=nQueue(from);if(force&&q[0])q[0].auto=true;YN.begin(cur.id,JSON.stringify(q),how);nPoll()}
 function nSync(){if(cur&&nSt.phase!=='idle'&&nSt.sid===cur.id)YN.queue(JSON.stringify(nQueue(nFrom,nSt.pending)))}
