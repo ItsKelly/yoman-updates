@@ -25,7 +25,7 @@ def ok(c,m):
     if not c:shot('fail');print(adb('logcat','-d','-t','300')[-6000:]);sys.exit(1)
 adb('install','-r','out/yoman.apk',t=200)
 sh('pm grant app.yoman android.permission.POST_NOTIFICATIONS');sh('appops set app.yoman SYSTEM_ALERT_WINDOW allow');dbg('bubble')
-sh('am start -W -n app.yoman/.MainActivity');find('התחלת אימון',90);shot('home');ok(True,'journal opens')
+sh('am start -W -n app.yoman/.MainActivity');find('התחלת אימון',90);shot('home');find('עוד סט');ok(True,'journal opens')
 tap('התחלת אימון');find('סיימתי סט 1');shot('set');ok(state()[0]=='ready','workout started')
 tap('סיימתי סט 1');find('להתחיל עכשיו');shot('rest');ok(state()[0]=='rest','rest after a set')
 sh('input keyevent HOME');time.sleep(2);shot('bubble');ok('APPLICATION_OVERLAY' in sh('dumpsys window windows'),'floating timer over the home screen')
@@ -34,6 +34,7 @@ dbg('pause');ok(state()[1]>0,'pause');dbg('pause');ok(state()[1]==0,'resume');db
 dbg('done');ok(state()[0]=='rest','set logged from outside the app')
 sh('am start -n app.yoman/.MainActivity');find('להתחיל עכשיו');find('2/');shot('back-in-app');ok(True,'the app shows the set logged outside')
 tap('עצירת הטיימר');ok(state()[0]=='idle','stop')
+sh('input keyevent HOME');time.sleep(1);sh('input swipe 540 1700 540 400 250');time.sleep(3);shot('launcher')
 sh('am force-stop app.yoman');sh('am start -W -n app.yoman/.MainActivity');find('הפעלת הטיימר',60);find('2/');ok(True,'data survives closing the app')
 # update from a local copy of the repository, one version ahead
 srv=http.server.ThreadingHTTPServer(('0.0.0.0',8000),functools.partial(http.server.SimpleHTTPRequestHandler,directory='next'));threading.Thread(target=srv.serve_forever,daemon=True).start()

@@ -30,7 +30,7 @@ public final class TimerService extends Service{
   if(e.timed())b.setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true).setWhen(e.end);else b.setShowWhen(false);
   // [label, action, "pending" = only with an unlogged set, "clean" = only without one]; Android shows the first three
   org.json.JSONArray a=c.optJSONArray("actions");int n=0;if(a!=null)for(int k=0;k<a.length()&&n<3;k++){org.json.JSONArray y=a.optJSONArray(k);if(y==null||!ACTS.contains(y.optString(1)))continue;String w=y.optString(2);if(w.equals("pending")&&e.pendingCount()==0||w.equals("clean")&&e.pendingCount()>0)continue;b.addAction(act(y.optString(0),y.optString(1)));n++;}
-  String s=Conf.fill(c.optString("text"),i,left);return b.setContentTitle(Conf.fill(c.optString("title","יומן אימונים"),i,left)).setContentText(s).setStyle(new Notification.BigTextStyle().bigText(s)).build();}
+  String s=Conf.fill(c.optString("text"),i,left);return b.setContentTitle(Conf.fill(c.optString("title","עוד סט"),i,left)).setContentText(s).setStyle(new Notification.BigTextStyle().bigText(s)).build();}
  static final java.util.Set<String> ACTS=java.util.Set.of("done","skip","plus","pause","log","stop");
  @Override public void onDestroy(){h.removeCallbacksAndMessages(null);bubble.hide();if(wl.isHeld())wl.release();live=null;}
 }

@@ -20,7 +20,7 @@ public final class MainActivity extends Activity{
  private void say(String t){Toast.makeText(this,t,Toast.LENGTH_LONG).show();}
  @Override protected void onActivityResult(int q,int r,Intent d){if(r!=RESULT_OK||d==null||d.getData()==null)return;try{
    if(q==10)try(OutputStream o=getContentResolver().openOutputStream(d.getData(),"wt")){o.write(Db.get(this).all().getBytes("UTF-8"));say("הגיבוי נשמר.");}
-   if(q==11)try(InputStream i=getContentResolver().openInputStream(d.getData())){int n=Db.get(this).merge(new String(i.readAllBytes(),"UTF-8"));say("נטענו "+n+" רשומות.");w.reload();}}catch(Exception e){say("הקובץ לא נקרא. בדוק שזה קובץ גיבוי של היומן.");}}
+   if(q==11)try(InputStream i=getContentResolver().openInputStream(d.getData())){int n=Db.get(this).merge(new String(i.readAllBytes(),"UTF-8"));say("נטענו "+n+" רשומות.");w.reload();}}catch(Exception e){say("הקובץ לא נקרא. בדוק שזה קובץ גיבוי של עוד סט.");}}
  private final class Bridge{
   private final Context c=getApplicationContext();private final Engine e=Engine.get(c);
   @JavascriptInterface public String all(){return Db.get(c).all();}
@@ -46,7 +46,7 @@ public final class MainActivity extends Activity{
     case"o":startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,u));break;
     case"b":startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,u));break;
     case"n":startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));break;
-    case"export":startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"yoman-backup.json"),10);break;
+    case"export":startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"od-set-backup.json"),10);break;
     case"import":startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),11);break;}}catch(ActivityNotFoundException x){say("הטלפון לא פתח את המסך הזה.");}});}
  }
 }
