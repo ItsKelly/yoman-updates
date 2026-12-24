@@ -6,6 +6,7 @@ import json,re
 s=open('web/index.html',encoding='utf-8').read();open('web/config.json','w',encoding='utf-8').write(json.dumps(json.loads(re.search(r'/\*CONFIG\*/(.*?)/\*END\*/',s,re.S)[1]),ensure_ascii=False,indent=1))
 P
 rm -rf out; mkdir -p out/assets out/gen; cp -r web/. out/assets/; [ -n "$PAGE" ] && cp "$PAGE" out/assets/index.html
+python3 -c "p='out/assets/index.html';s=open(p,encoding='utf-8').read();assert s.count('/*ART*/{}')==1;open(p,'w',encoding='utf-8').write(s.replace('/*ART*/{}',open('art/art.json').read()))"
 M=AndroidManifest.xml; X=java
 if [ -n "$TEST" ]; then sed 's#<application #<application android:usesCleartextTraffic="true" #;s#</application>#<receiver android:name=".Dbg" android:exported="true"/></application>#' $M > out/M.xml; M=out/M.xml; X="java testjava"; fi
 $BT/aapt2 compile --dir res -o out/res.zip

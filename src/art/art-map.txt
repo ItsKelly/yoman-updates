@@ -1,0 +1,8 @@
+bench bench-press/13;dbbench dumbbell-bench-press/13;machpress machine-chest-press/31;incdb incline-dumbbell-press/13;incbb incline-bench-press/13;incmach machine-chest-press/31;dips chest-dip/13
+cablefly cable-fly/31;pecdeck pec-deck/13;ohp seated-dumbbell-press/31;bbohp overhead-press/31;machohp machine-shoulder-press/31;latraise lateral-raise/31;cablelat cable-lateral-raise/31;machlat machine-lateral-raise/31
+ohtri overhead-tricep-extension/13;skull skull-crusher/13;dbohtri dumbbell-overhead-tricep-extension/31;pushdown tricep-pushdown/31;csrow chest-supported-row/31;cablerow seated-row/31;bbrow barbell-row/31;dbrow one-arm-dumbbell-row/31
+oarow seated-row/31;pulldown lat-pulldown/31;ngpulldown close-grip-lat-pulldown/31;pullup pull-up/31;revfly bent-over-rear-delt-raise/31;facepull face-pull/31;rdbfly bent-over-rear-delt-raise/31
+inccurl incline-dumbbell-curl/31;ezcurl ez-bar-curl/31;hammer hammer-curl/31;cablecurl cable-curl/31;squat squat/13;frontsquat front-squat/13;hack hack-squat/13;legpress leg-press/13;rdl romanian-deadlift/13;dbrdl dumbbell-romanian-deadlift/31
+deadlift deadlift/31;bss bulgarian-split-squat/31;walklunge reverse-lunge/31;rflunge reverse-lunge/31;seatcurl seated-leg-curl/31;lycurl lying-leg-curl/31;nordic nordic-hamstring-curl/31;legext leg-extension/31;slegext leg-extension/31
+backext back-extension/31;hipthrust hip-thrust/31;pullthrough dumbbell-romanian-deadlift/13;calf standing-calf-raise/31;legpresscalf leg-press-calf-raise/31;seatcalf seated-calf-raise/31;abs cable-crunch/31;hangleg hanging-leg-raise/31
+abwheel ab-wheel/2;hipadd hip-adduction-machine/13;hipabd hip-abduction-machine/31;cableadd cable-standing-hip-adduction/31

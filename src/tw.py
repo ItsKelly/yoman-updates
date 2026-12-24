@@ -17,7 +17,7 @@ with sync_playwright() as p:
     b=p.chromium.launch();c=b.new_context(viewport=dict(width=384,height=800));g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)));bad=[]
     def rt(r):
         q=r.request.url.split('/',3)[3]
-        r.fulfill(path='web/'+q) if r.request.url.startswith('https://yoman.local/') else (bad.append(r.request.url),r.abort())
+        (r.fulfill(body=open('web/index.html',encoding='utf-8').read().replace('/*ART*/{}',open('art/art.json').read()),content_type='text/html') if q=='index.html' else r.fulfill(path='web/'+q)) if r.request.url.startswith('https://yoman.local/') else (bad.append(r.request.url),r.abort())
     c.route('**/*',rt);c.add_init_script(MOCK)
     g.goto('https://yoman.local/index.html');g.wait_for_timeout(600)
     S=lambda:g.evaluate("(()=>{const s=JSON.parse(YNative.state());return [s.phase,s.items.length,s.items.slice(0,1).map(i=>[i.k,i.j,i.rest,i.auto,i.txt]),s.pending.length]})()")
@@ -43,6 +43,8 @@ with sync_playwright() as p:
     up=g.evaluate("(()=>{const U=/^(chest|back|sdelt|rdelt|fdelt|tri|bi)$/,bad=[];for(const d of ORDER)for(const s of DAYS[d].x)for(const i of [s.d,...s.alt]){const m=MW[i].filter(x=>x[1]===1).map(x=>x[0]);if(m.some(x=>U.test(x))===(d[0]==='L')&&!m.includes('abs'))bad.push(d+':'+i)}for(const i in LIB)if(!VID[i]||!MW[i])bad.push('novid '+i);return bad})()")
     if up:er.append('misplaced '+str(up))
     g.click('.ex[data-k]:nth-of-type(6)>summary');print('LA6',g.inner_text('.ex[data-k][open] .exn').replace('\n',' '),g.get_attribute('.ex[data-k][open] [data-p=how]','href'))
+    if g.evaluate("Object.keys(LIB).some(k=>!artOf(k))"):er.append('no drawing')
+    g.click('.ex[data-k][open] [data-p=art]');g.wait_for_timeout(300);print('art',g.locator('.art i').count());g.locator('.art').scroll_into_view_if_needed();shot('s10');g.evaluate("document.documentElement.style.colorScheme='dark'");shot('s11');g.evaluate("document.documentElement.style.colorScheme=''")
     g.click('.ex[data-k][open] [data-p=swap]');print(g.inner_text('.ex[data-k][open] .pan')[:90].replace('\n',' | '));shot('s9')
     g.evaluate("__u={web:2,app:2,status:'web'};onUpdate()");print('banner',g.inner_text('#upd').replace('\n',' '));g.click('#upd button');print(g.evaluate('__ap'));shot('s7')
     g.click('a[href="#me"]');g.wait_for_timeout(200);g.locator('#vol').scroll_into_view_if_needed();g.click('#vol [data-v="3"]');shot('s8')
