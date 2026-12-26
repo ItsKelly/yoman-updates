@@ -44,6 +44,9 @@ with sync_playwright() as p:
     while S()[0]!='finished' and n<80:g.evaluate("YNative.act(JSON.parse(YNative.state()).phase==='rest'?'skip':'done')");g.wait_for_timeout(50);n+=1
     g.wait_for_timeout(400);print('all',S(),bar(),g.inner_text('#fcnt'));shot('s5');g.click('#prim');g.wait_for_timeout(400);print(g.inner_text('#analysis')[:40].replace('\n',' '),S()[0],g.locator('#ftb').is_visible(),g.locator('header').is_visible())
     g.click('#analysis [data-a=next]');g.wait_for_timeout(300);print('next',g.locator('.chips [aria-pressed=true]').first.inner_text(),bar());shot('s6');ui('next workout: menu, drawings and length',g.locator('#nav').is_visible() and g.locator('.exl .th i').count()==7 and 'דק׳' in g.inner_text('.hero'))
+    left=g.locator('#ft .off').count();g.click('#ft [data-ft=n]');ui('timer outside the app: asks for notifications first',left==3 and g.evaluate('__ask')=='n')
+    g.evaluate("YNative.perms=()=>'nb';onShow()");g.click('#ft [data-ft=o]');ui('then for the floating window',g.evaluate('__ask')=='o' and g.evaluate("YNative.pref('bubble')"))
+    g.evaluate("YNative.perms=()=>'nbo';onShow()");ui('and is gone once all is on',g.locator('#ft').is_hidden())
     g.click('#prim');g.wait_for_timeout(300);print('start2',S(),bar());g.click('#flist');g.click('#wcancel');g.click('#wcancel');g.wait_for_timeout(500);print('cancel',S()[0],bar(),g.evaluate("Object.keys(JSON.parse(YNative.all())).length"))
     print('volume',g.evaluate("(()=>{const v=volume('muscle');return Object.entries(MUSC).map(([m,[n,lo,hi]])=>m+' '+v[m].t+(v[m].t<lo?' LOW':v[m].t>hi?' HIGH':'')).join(', ')})()"))
     up=g.evaluate("(()=>{const U=/^(chest|back|sdelt|rdelt|fdelt|tri|bi)$/,bad=[];for(const d of ORDER)for(const s of DAYS[d].x)for(const i of [s.d,...s.alt]){const m=MW[i].filter(x=>x[1]===1).map(x=>x[0]);if(m.some(x=>U.test(x))===(d[0]==='L')&&!m.includes('abs'))bad.push(d+':'+i)}for(const i in LIB)if(!VID[i]||!MW[i])bad.push('novid '+i);return bad})()")
@@ -74,7 +77,7 @@ with sync_playwright() as p:
     g.evaluate("__runs.push(__r('d','com.sec.android.app.shealth',0,32,5100,30000),__r('e','com.sec.android.app.shealth',5,20,3000));onShow()");g.wait_for_timeout(200);shot('h3')
     ck('two apps: waits for a choice',len(R())==2 and g.locator('#hc [data-src]').count()==2);g.click('#hc [data-src="com.sec.android.app.shealth"]');g.wait_for_timeout(200)
     ck('same run from another app is not doubled',sorted(R())==['runs/hand','runs/hc_a','runs/hc_e'])
-    g.click('[data-del="runs/hc_e"]');g.click('[data-del="runs/hc_e"]');g.wait_for_timeout(200);g.evaluate('onShow()');g.wait_for_timeout(200);ck('deleted stays deleted','runs/hc_e' not in R() and len(R())==2)
+    g.locator('#rlist .it',has=g.locator('[data-del="runs/hc_e"]')).locator('summary').click();g.click('[data-del="runs/hc_e"]');g.click('[data-del="runs/hc_e"]');g.wait_for_timeout(200);g.evaluate('onShow()');g.wait_for_timeout(200);ck('deleted stays deleted','runs/hc_e' not in R() and len(R())==2)
     g.evaluate("__runs.push(__r('f','com.sec.android.app.shealth',1,25,4000));onShow()");g.wait_for_timeout(200);g.evaluate("document.getElementById('rform').open=true");g.fill('#rdate',g.evaluate("__runs.at(-1).date"));g.fill('#rmin','25');g.fill('#rkm','4');g.click('#reff [data-v="2"]');g.click('#rsave');g.wait_for_timeout(200)
     ck('typing an imported run adds the effort to it',len(R())==3 and R()['runs/hc_f']['eff']==2);g.evaluate("onHealth({error:true})");ck('read error is said','לא הצלחתי' in g.inner_text('#hc'))
     print('errors',er,'external',bad,g.evaluate('document.documentElement.scrollWidth'))
