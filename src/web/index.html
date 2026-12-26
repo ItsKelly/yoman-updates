@@ -941,7 +941,7 @@ async function hImport(){const src=hSrc();if(!db||!src)return;const fresh=[];
   const hand=E.find(([,r])=>!r.hc&&sameRun(r,{date:x.date,min,km}));
   if(hand){await db.doc('runs/'+hand[0]).set({...hand[1],min:hand[1].min||min,km:hand[1].km||km,...link});continue}
   await db.doc('runs/hc_'+x.id).set({date:x.date,type:'run',min,km,eff:null,note:'',ts:x.start,...link});fresh.push({min,km})}
- if(fresh.length)toast(fresh.length>1?`נכנסו ${fresh.length} ריצות מ-${appN(src)}`:`נכנסה ריצה מ-${appN(src)}: ${fresh[0].km?fresh[0].km+' ק״מ · ':''}${fresh[0].min} דק׳`)}
+ if(fresh.length)toast(fresh.length>1?`נכנסו ${fresh.length} ריצות מ-${appN(src)}`:`נכנסה ריצה: ${fresh[0].km?fresh[0].km+' ק״מ · ':''}${fresh[0].min} דק׳ (${appN(src)})`)}
 /** a deleted import must not come back at the next read */
 async function hSkip(id){const r=RUNS[id];if(r&&r.hc)await db.doc('settings/health').set({...HS,skip:[...(HS.skip||[]).filter(x=>Date.now()-x.start<60*864e5),{hc:r.hc,start:r.start,end:r.end}],savedAt:Date.now()})}
 function renderHc(){const st=YN.health?YN.health():'none',a=hApps(),src=hSrc();$('hc').hidden=st==='none';if(st==='none')return;
