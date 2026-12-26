@@ -47,7 +47,7 @@ def exact(s,wait=40):
     find(s,0)
 for p in ('EXERCISE','DISTANCE'):sh('pm grant app.yoman android.permission.health.WRITE_'+p)
 dbg('run');ok('RUN saved' in adb('logcat','-d','-s','YT:I'),'a run was saved in Health Connect')
-tap('כל התרגילים');exact('ריצה');find('ריצות נכנסות לבד');shot('health-off');tap('חיבור');time.sleep(4);shot('health-ask');exact('Allow all');exact('Allow');time.sleep(3)
+tap('כל התרגילים');exact('ריצה');find('ריצות נכנסות לבד');shot('health-off');tap('חיבור');time.sleep(4);shot('health-ask');exact('Get started');time.sleep(3);shot('health-allow');exact('Allow all');exact('Allow');time.sleep(3)
 find('✓ ריצות נכנסות לבד');[sh('input swipe 540 1700 540 500 300') for _ in range(3)];time.sleep(1);find('5 ק״מ');find('30 דק׳');shot('health-on');ok(True,'the run entered the journal, without the pause')
 sh('input keyevent HOME');time.sleep(1);sh('am start -n app.yoman/.MainActivity');time.sleep(4);tap('מחיקה');tap('בטוח');sh('input keyevent HOME');time.sleep(1);sh('am start -n app.yoman/.MainActivity');time.sleep(4);find('עוד אין ריצות רשומות');shot('health-deleted');ok(True,'a deleted import stays deleted')
 sh('am force-stop app.yoman');sh('am start -W -n app.yoman/.MainActivity');find('הפעלת הטיימר',60)
