@@ -26,7 +26,13 @@ with sync_playwright() as p:
     shot=lambda n:g.screenshot(path=f'out/{n}.png')
     print('resumed',bar(),g.inner_text('.fx h2'),g.evaluate("__bt"));print('scroll/fit',sc());shot('s1')
     g.click('#prim');g.wait_for_timeout(400);print('started',S(),bar());shot('s2')
-    g.click('#prim');g.wait_for_timeout(400);print('done',S(),bar(),g.locator('.set.done').count(),g.locator('.set.rq:visible .rir').count());shot('s3')
+    def ui(n,v):
+        print('ui',n,v)
+        if not v:er.append('ui '+n)
+    ui('menu hidden on the exercise screen',g.locator('#nav').is_hidden());ui('one large set',g.locator('.set.now').count()==1 and g.locator('.set.now [data-a="w+"]').bounding_box()['height']>=56 and g.locator('.set:not(.now) [data-a="w+"]:visible').count()==0)
+    g.set_viewport_size(dict(width=384,height=480));g.wait_for_timeout(150);kb=g.locator('#dock').is_hidden();g.set_viewport_size(dict(width=384,height=800));g.wait_for_timeout(150);ui('timer steps aside for the keyboard',kb and g.locator('#dock').is_visible())
+    ui('exercise fits above the timer',(lambda a:a[2]<=a[3])(sc()))
+    g.click('#prim');g.wait_for_timeout(400);print('done',S(),bar(),g.locator('.set.done').count(),g.locator('.set.rq:visible .rir').count());shot('s3');ui('rest bar full at the start',g.locator('#rbar').is_visible() and g.evaluate("parseFloat(document.querySelector('#rbar i').style.width)")>97)
     g.click('.set.rq [data-a=rir][data-v="2"]');print('rir',g.inner_text('.set[data-i="0"] .no').replace('\n','/'))
     g.click('#cpause');g.wait_for_timeout(1300);a=g.inner_text('#rtm');g.wait_for_timeout(1200);print('paused',a==g.inner_text('#rtm'),bar());g.click('#cpause');g.wait_for_timeout(300)
     g.click('#cstop');g.wait_for_timeout(400);print('stopped',S()[0],bar());g.click('#prim');g.wait_for_timeout(300);print('resume',S())
@@ -37,7 +43,7 @@ with sync_playwright() as p:
     n=0
     while S()[0]!='finished' and n<80:g.evaluate("YNative.act(JSON.parse(YNative.state()).phase==='rest'?'skip':'done')");g.wait_for_timeout(50);n+=1
     g.wait_for_timeout(400);print('all',S(),bar(),g.inner_text('#fcnt'));shot('s5');g.click('#prim');g.wait_for_timeout(400);print(g.inner_text('#analysis')[:40].replace('\n',' '),S()[0],g.locator('#ftb').is_visible(),g.locator('header').is_visible())
-    g.click('#analysis [data-a=next]');g.wait_for_timeout(300);print('next',g.locator('.chips [aria-pressed=true]').first.inner_text(),bar());shot('s6')
+    g.click('#analysis [data-a=next]');g.wait_for_timeout(300);print('next',g.locator('.chips [aria-pressed=true]').first.inner_text(),bar());shot('s6');ui('next workout: menu, drawings and length',g.locator('#nav').is_visible() and g.locator('.exl .th i').count()==7 and 'דק׳' in g.inner_text('.hero'))
     g.click('#prim');g.wait_for_timeout(300);print('start2',S(),bar());g.click('#flist');g.click('#wcancel');g.click('#wcancel');g.wait_for_timeout(500);print('cancel',S()[0],bar(),g.evaluate("Object.keys(JSON.parse(YNative.all())).length"))
     print('volume',g.evaluate("(()=>{const v=volume('muscle');return Object.entries(MUSC).map(([m,[n,lo,hi]])=>m+' '+v[m].t+(v[m].t<lo?' LOW':v[m].t>hi?' HIGH':'')).join(', ')})()"))
     up=g.evaluate("(()=>{const U=/^(chest|back|sdelt|rdelt|fdelt|tri|bi)$/,bad=[];for(const d of ORDER)for(const s of DAYS[d].x)for(const i of [s.d,...s.alt]){const m=MW[i].filter(x=>x[1]===1).map(x=>x[0]);if(m.some(x=>U.test(x))===(d[0]==='L')&&!m.includes('abs'))bad.push(d+':'+i)}for(const i in LIB)if(!VID[i]||!MW[i])bad.push('novid '+i);return bad})()")
@@ -47,15 +53,16 @@ with sync_playwright() as p:
     g.click('.ex[data-k][open] [data-p=art]');g.wait_for_timeout(300);print('art',g.locator('.art i').count());g.locator('.art').scroll_into_view_if_needed();shot('s10');g.evaluate("document.documentElement.style.colorScheme='dark'");shot('s11');g.evaluate("document.documentElement.style.colorScheme=''")
     g.click('.ex[data-k][open] [data-p=swap]');print(g.inner_text('.ex[data-k][open] .pan')[:90].replace('\n',' | '));shot('s9')
     g.evaluate("__u={web:2,app:2,status:'web'};onUpdate()");print('banner',g.inner_text('#upd').replace('\n',' '));g.click('#upd button');print(g.evaluate('__ap'));shot('s7')
-    g.click('a[href="#me"]');g.wait_for_timeout(200);g.locator('#vol').scroll_into_view_if_needed();g.click('#vol [data-v="3"]');shot('s8')
+    g.click('a[href="#me"]');g.wait_for_timeout(200);g.click('#a-timer>summary');g.locator('#vol').scroll_into_view_if_needed();g.click('#vol [data-v="3"]');shot('s8')
     for t in ['run','progress','plan']:g.click(f'a[href="#{t}"]')
-    # an older app has no Health Connect bridge: nothing shows. Then the bridge appears.
-    g.click('a[href="#run"]');hid=g.locator('#hc').is_hidden()
+    g.wait_for_timeout(200);ui('plan opens one card at a time',g.locator('#plan details.acc').count()>=9 and g.locator('#plan .in:visible').count()==0);g.click('#plan [data-top=UA]>summary');ui('plan day',g.locator('#plan [data-top=UA] .pr:visible').count()==7)
+    # an older app has no Health Connect bridge: the page says an update is needed. Then the bridge appears.
+    g.click('a[href="#run"]');old=g.inner_text('#hc');g.evaluate("__u={web:2,app:2,status:'apk'};onUpdate();__ap=0");g.click('#hc [data-up]');hid='גרסה חדשה' in old and 'להתקין' in g.inner_text('#hc') and g.evaluate('__ap')==1 and g.is_visible('#upd button');g.evaluate("__u={web:2,app:2,status:'latest'};onUpdate()")
     R=lambda:g.evaluate("Object.fromEntries(Object.entries(JSON.parse(YNative.all())).filter(([k])=>k.startsWith('runs/')))")
     def ck(n,v):
         print('health',n,v)
         if not v:er.append('health '+n)
-    ck('hidden in older apps',hid)
+    ck('older apps are told to update',hid)
     g.evaluate('''()=>{window.__h='off';YNative.health=()=>__h;YNative.healthRead=k=>{window.__k=JSON.parse(k);setTimeout(()=>onHealth({runs:__runs.map(r=>({...r,m:__k.includes(r.id)?undefined:r.m}))}),0)};
      const d=n=>{const x=new Date(Date.now()-n*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};window.__r=(id,app,n,min,m,o=0)=>{const start=Date.now()-n*864e5-72e5+o;return{id,app,start,end:start+min*6e4,date:d(n),min,m}};
      window.__runs=[__r('a','com.strava',0,31.04,5204),__r('b','com.strava',2,40,7000),__r('c','com.strava',3,1,100)];onShow()}''')
@@ -68,6 +75,6 @@ with sync_playwright() as p:
     ck('two apps: waits for a choice',len(R())==2 and g.locator('#hc [data-src]').count()==2);g.click('#hc [data-src="com.sec.android.app.shealth"]');g.wait_for_timeout(200)
     ck('same run from another app is not doubled',sorted(R())==['runs/hand','runs/hc_a','runs/hc_e'])
     g.click('[data-del="runs/hc_e"]');g.click('[data-del="runs/hc_e"]');g.wait_for_timeout(200);g.evaluate('onShow()');g.wait_for_timeout(200);ck('deleted stays deleted','runs/hc_e' not in R() and len(R())==2)
-    g.evaluate("__runs.push(__r('f','com.sec.android.app.shealth',1,25,4000));onShow()");g.wait_for_timeout(200);g.fill('#rdate',g.evaluate("__runs.at(-1).date"));g.fill('#rmin','25');g.fill('#rkm','4');g.click('#reff [data-v="2"]');g.click('#rsave');g.wait_for_timeout(200)
+    g.evaluate("__runs.push(__r('f','com.sec.android.app.shealth',1,25,4000));onShow()");g.wait_for_timeout(200);g.evaluate("document.getElementById('rform').open=true");g.fill('#rdate',g.evaluate("__runs.at(-1).date"));g.fill('#rmin','25');g.fill('#rkm','4');g.click('#reff [data-v="2"]');g.click('#rsave');g.wait_for_timeout(200)
     ck('typing an imported run adds the effort to it',len(R())==3 and R()['runs/hc_f']['eff']==2);g.evaluate("onHealth({error:true})");ck('read error is said','לא הצלחתי' in g.inner_text('#hc'))
     print('errors',er,'external',bad,g.evaluate('document.documentElement.scrollWidth'))

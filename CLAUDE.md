@@ -19,7 +19,7 @@ Answer the owner in Hebrew, masculine form, in plain words: he describes what he
 - `LIB` exercises, `VID` YouTube ids, `ART` drawings (inlined by `build.sh` from `art/art.json`; sources in `art/art-map.txt`), `ARTN` notes under drawings, `MW`/`MUSC` weekly volume per muscle.
 - `DAYS` the four workouts (UA, LA, UB, LB), `GOALS`, `recommend()` the progression rule.
 - `Health.java` + `hImport()`: runs from Health Connect. Imported runs keep `hc` (id), `app`, `start`, `end`; `settings/health` keeps the chosen source and deleted imports.
-- `renderWorkout()` list, `focusHTML()` one exercise at a time, `iconRow()` the buttons under the sets, `nPoll()` the timer bar, `nQueue()` the order of sets sent to the native timer (`Engine.java`).
+- `renderWorkout()` list, `focusHTML()` one exercise at a time, `iconRow()` the buttons under the sets, `nPoll()` the timer bar, `menu()` the bottom menu (hidden on the exercise screen and with the keyboard), `foldPlan()`/`.acc` cards that open, `thumb()` the small drawings, `nQueue()` the order of sets sent to the native timer (`Engine.java`).
 
 ## What the owner cares about
 As little phone handling as possible while training; music and videos must not stop; short text and little scrolling; the sounds at the end of a rest and the end of a set must be clearly different and pleasant.
