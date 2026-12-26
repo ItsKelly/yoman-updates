@@ -11,8 +11,15 @@ def nodes():
 def find(s,wait=40):
     end=time.time()+wait
     while True:
-        for t,b in nodes():
+        ns=nodes()
+        for t,b in ns:
             if s in t and b[2]>b[0]:return b
+        # a slow emulator may say that its own launcher is stuck, over our app: press Wait. If it is our app that is stuck, the test fails
+        stuck=[t for t,_ in ns if 'responding' in t]
+        if stuck and 'עוד סט' not in stuck[0]:
+            print('emulator dialog closed:',stuck[0])
+            for t,b in ns:
+                if t=='Wait':sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
         if time.time()>end:shot('missing');print('visible:',[t for t,_ in nodes() if t][:60]);print(adb('logcat','-d','-t','300')[-6000:]);sys.exit('NOT FOUND: '+s)
         time.sleep(1)
 def tap(s,wait=40):
@@ -28,7 +35,7 @@ sh('pm grant app.yoman android.permission.POST_NOTIFICATIONS');sh('appops set ap
 sh('am start -W -n app.yoman/.MainActivity');find('התחלת אימון',90);shot('home');find('עוד סט');ok(True,'journal opens')
 tap('התחלת אימון');find('סיימתי סט 1');shot('set');ok(state()[0]=='ready','workout started')
 tap('סיימתי סט 1');find('להתחיל עכשיו');shot('rest');ok(state()[0]=='rest','rest after a set')
-sh('input keyevent HOME');time.sleep(2);shot('bubble');ok('APPLICATION_OVERLAY' in sh('dumpsys window windows'),'floating timer over the home screen')
+sh('input keyevent HOME');time.sleep(5);shot('bubble');ok('APPLICATION_OVERLAY' in sh('dumpsys window windows'),'floating timer over the home screen')
 sh('cmd statusbar expand-notifications');time.sleep(2);find('מנוחה');shot('notification');ok('app.yoman' in sh('dumpsys notification --noredact'),'notification');sh('cmd statusbar collapse')
 dbg('pause');ok(state()[1]>0,'pause');dbg('pause');ok(state()[1]==0,'resume');dbg('skip');ok(state()[0]=='work','timed set');shot('bubble-set')
 dbg('done');ok(state()[0]=='rest','set logged from outside the app')
@@ -48,8 +55,8 @@ def exact(s,wait=40):
 for p in ('EXERCISE','DISTANCE'):sh('pm grant app.yoman android.permission.health.WRITE_'+p)
 dbg('run');ok('RUN saved' in adb('logcat','-d','-s','YT:I'),'a run was saved in Health Connect')
 tap('כל התרגילים');exact('ריצה');find('ריצות נכנסות לבד');shot('health-off');tap('חיבור');time.sleep(4);shot('health-ask');exact('Get started');time.sleep(3);shot('health-allow');exact('Allow all');exact('Allow');time.sleep(3)
-find('✓ ריצות נכנסות לבד');[sh('input swipe 540 1700 540 500 300') for _ in range(3)];time.sleep(1);find('5 ק״מ');find('30 דק׳');shot('health-on');ok(True,'the run entered the journal, without the pause')
-sh('input keyevent HOME');time.sleep(1);sh('am start -n app.yoman/.MainActivity');time.sleep(4);tap('מחיקה');tap('בטוח');sh('input keyevent HOME');time.sleep(1);sh('am start -n app.yoman/.MainActivity');time.sleep(4);find('עוד אין ריצות רשומות');shot('health-deleted');ok(True,'a deleted import stays deleted')
+find('✓ ריצות נכנסות לבד');find('5 ק״מ');find('30 דק׳');shot('health-on');ok(True,'the run entered the journal, without the pause')
+sh('input keyevent HOME');time.sleep(1);sh('am start -n app.yoman/.MainActivity');time.sleep(4);tap('5 ק״מ');tap('מחיקה');tap('בטוח');sh('input keyevent HOME');time.sleep(1);sh('am start -n app.yoman/.MainActivity');time.sleep(4);find('עוד אין ריצות רשומות');shot('health-deleted');ok(True,'a deleted import stays deleted')
 sh('am force-stop app.yoman');sh('am start -W -n app.yoman/.MainActivity');find('הפעלת הטיימר',60)
 # update from a local copy of the repository, one version ahead
 srv=http.server.ThreadingHTTPServer(('0.0.0.0',8000),functools.partial(http.server.SimpleHTTPRequestHandler,directory='next'));threading.Thread(target=srv.serve_forever,daemon=True).start()

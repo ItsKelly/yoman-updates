@@ -207,6 +207,133 @@ th{color:var(--mute);font-weight:600}
 .toast{position:fixed;top:12px;inset-inline:12px;margin:0 auto;max-width:520px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;z-index:9;font-size:15px}
 .toast[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* ---- version 9: slim header, menu at the bottom, one big current set ---- */
+:root{--nav:60px}
+header{padding:9px 14px}header h1{font-size:20px}header h1 svg{width:28px;height:28px}
+header .coach{margin:8px 0 2px}
+#nav{position:fixed;inset-inline:0;bottom:0;z-index:6;margin:0;gap:0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);justify-content:center}
+#nav a{flex:1;max-width:120px;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:0;color:var(--mute);font-size:12px;white-space:nowrap;position:relative}
+#nav a[aria-current]{background:none;color:var(--redk);font-weight:700}
+#nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav .live::before{content:"";position:absolute;top:7px;inset-inline-start:calc(50% + 11px);width:9px;height:9px;border-radius:9px;background:var(--ok);border:2px solid var(--card);box-sizing:content-box}
+.nonav{--nav:0px}.nonav #nav{display:none}
+#dock{bottom:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:12px;overflow:hidden}
+.kb #dock{display:none}.nonav #dock{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+main{padding-bottom:calc(var(--nav) + 28px + env(safe-area-inset-bottom))}
+.docked main{padding-bottom:calc(var(--nav) + 104px)}.docked.timed main{padding-bottom:calc(var(--nav) + 160px)}
+.toast{top:calc(10px + env(safe-area-inset-top))}
+.card,.ex{border-radius:16px}
+.upd{padding:12px 14px;border-radius:16px}.upd small{font-weight:500}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+.chev{flex:none;width:9px;height:9px;border:solid var(--mute);border-width:0 0 2px 2px;transform:rotate(45deg);margin-inline:4px 3px}
+details[open]>summary .chev{transform:rotate(-45deg)}
+/* home */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:2px 4px 12px}
+.hero h2{font-size:30px;margin:0;font-weight:800}
+.hero p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.hero .st{flex:none;text-align:end;font-size:14px;color:var(--mute);line-height:1.35}
+.hero .st b{display:block;font-family:Rubik;font-size:17px;color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--card2);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;color:var(--mute);padding:6px 2px;font-size:15px;border-radius:10px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.exl{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.exl .ex{background:none;border:0;border-radius:0;margin:0;position:relative}
+.exl .ex+.ex{border-top:1px solid var(--line)}
+.exl .ex>summary{justify-content:flex-start;padding:8px 12px;min-height:58px;gap:12px}
+.exl .sm{flex:1}.exl .ex>summary .exn{font-size:16px;line-height:1.25}
+.exl .ex.pr2::before{content:"";position:absolute;inset-inline-start:32px;top:-9px;height:18px;width:4px;border-radius:4px;background:var(--mute);z-index:1}
+.plan0 .ex>summary .cnt{display:none}
+.th{flex:none;width:44px;height:44px;border-radius:10px;background:var(--card2);display:grid;place-items:center;padding:4px}
+.th i{display:block;background:var(--ink);-webkit-mask:var(--u) 0 0/var(--z) 100% no-repeat;mask:var(--u) 0 0/var(--z) 100% no-repeat}
+.alldone .th{background:var(--okbg)}
+.ssn{margin:0 0 0 6px;margin-inline:0 6px;font-size:12px;padding:0 6px}
+.more{margin-bottom:8px}
+/* sets: the current one is large, the others are one line each */
+.colh{display:none}
+.un{display:none}
+.set .l1,.fx .set .l1{grid-template-columns:26px 1fr 1fr 50px;gap:8px}
+.set .no{font-weight:700}
+.set:not(.now) .stp{grid-template-columns:1fr;border-color:transparent;background:none;position:relative}
+.set:not(.now) .stp button{display:none}
+.set:not(.now) .stp input{background:none;padding-inline-end:0}
+.set:not(.now) .stp{display:flex;justify-content:center;align-items:center;gap:4px}
+.set:not(.now) .stp input{width:3.2em;flex:none;text-align:end;padding:6px 0}
+.set:not(.now) .un{display:block;font-size:13px;color:var(--mute);min-width:3.2em}
+.set:not(.now):not(.done) .chk{border-width:1px;border-color:var(--line);color:var(--mute)}
+.set:not(.now){padding:2px 0}.set:not(.now) .stp input,.set:not(.now) .l1 .chk{min-height:44px}
+.set.now{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:10px;margin:8px 0}
+.exl .set.now{border-color:var(--line)}
+.set.now .l1,.fx .set.now .l1{grid-template-columns:26px 1fr 62px;gap:8px}
+.set.now .no{grid-row:1/3;font-size:22px;color:var(--ink)}
+.set.now .chk{grid-column:3;grid-row:1/3;width:62px;height:100%;font-size:26px;border-radius:14px}
+.set.now .stp,.fx .set.now .stp{grid-column:2;grid-template-columns:58px minmax(0,1fr) 58px;position:relative;border-color:var(--line);border-radius:14px}
+.set.now .stp button{min-height:58px;font-size:26px}
+.set.now .stp input{font-size:27px;font-weight:700;min-height:58px;padding:0 0 15px}
+.set.now .un{display:block;position:absolute;bottom:3px;inset-inline:58px;text-align:center;font-size:12px;color:var(--mute);pointer-events:none}
+.set.rq .l2{flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.set.rq .l2 .lbl{flex-basis:100%;text-align:center}
+.set.rq .rir{flex:1;gap:6px}.rir button{flex:1;width:auto;min-height:48px;font-size:18px;border-radius:12px}
+.fx .fh h2{font-size:25px}.fx .fs{margin-bottom:4px}
+.fx .fh button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+/* dock */
+#rest .tm{font-size:54px;line-height:1}
+#rest .lb b{font-size:17px}
+#rbar{position:absolute;inset-inline:0;top:0;height:5px;background:var(--line)}
+#rbar i{display:block;height:100%;background:var(--ink);transition:width .3s linear}
+#rbar.go i{background:var(--ok)}
+.ctl #prim.quiet{background:var(--ink);color:var(--bg)}
+/* cards that open */
+.acc{padding:0}.acc>summary{display:flex;align-items:center;gap:10px;padding:14px;min-height:58px;cursor:pointer}
+.acc>summary h3{flex:1;font-size:17px}.acc>summary .val{color:var(--mute);font-size:14px;text-align:end}.acc>summary .val.w{color:var(--warn);font-weight:700}
+.acc>.in{padding:0 14px 14px}
+/* numbers */
+.tiles{grid-template-columns:1fr 1fr}.tile{border-radius:16px;padding:12px 14px}.tile b{line-height:1.2}
+.nums{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin:10px 0 8px}
+.nums b{display:block;font-family:Rubik;font-size:27px;line-height:1.15;white-space:nowrap}.nums span{font-size:13px;color:var(--mute)}
+.big{font-family:Rubik;font-size:27px;font-weight:700;margin:10px 0 4px}.big small{font:500 14px Assistant,sans-serif;color:var(--mute);margin-inline-start:8px}
+.cln{display:flex;align-items:center;gap:10px;padding:10px 14px}.cln p{flex:1;margin:0}
+button.it{display:flex;width:100%;align-items:center;gap:8px;text-align:start;color:var(--ink);font-weight:400;min-height:56px}
+button.it .t{flex:1}button.it .t span:last-child{font-weight:500;color:var(--mute)}
+.it .d{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}.it .d .dang{margin:-6px 0 -8px;margin-inline-start:auto}
+/* analysis */
+.an h2{margin-bottom:0}.an .sub1{color:var(--mute);margin:2px 0 0}
+.an .ex2{padding:0}.an .ex2>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 0;cursor:pointer}
+.an .ex2 .sm{flex:1}.an .ex2 .sm b{display:block;font-family:Rubik;font-size:16px;line-height:1.3}
+.an .ex2 .sm span{color:var(--mute);font-size:14px}.an .ex2 .tr{flex:none;font-size:14px;font-weight:700}
+.an .ex2 .in{padding:0 0 12px}
+/* plan */
+.pr{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.pr:first-child{border-top:0}.pr .nm{flex:1;font-weight:600;line-height:1.3}.pr small{display:block;color:var(--mute);font-weight:400;font-size:13px}.pr .q2{font-family:Rubik;font-weight:700;white-space:nowrap}
+.vb{border-top:1px solid var(--line);padding:9px 0}.vb:first-child{border-top:0}
+.vb .t{display:flex;justify-content:space-between;gap:8px;font-size:15px}.vb .t small{color:var(--mute);font-size:13px}.vb .t small.w{color:var(--warn);font-weight:700}
+.vb .bar{position:relative;height:14px;margin-top:5px}.vb .bar u{position:absolute;inset-block:0;background:var(--okbg);border-radius:4px}.vb .bar i{position:absolute;inset-block:4px;inset-inline-start:0;background:var(--ink);border-radius:0 4px 4px 0;border-start-start-radius:0;border-end-start-radius:0;border-start-end-radius:4px;border-end-end-radius:4px}
+/* one grid: text starts on the same line everywhere, 14px inside a card and 14px under a card's edge */
+.hero{display:block;margin:2px 2px 12px}.hero p{font-size:15px}
+.hd{margin:20px 2px 10px}
+.rowb{display:flex;align-items:center;width:100%;min-height:58px;color:var(--ink);font:700 17px Rubik,Assistant,sans-serif;text-align:start}.rowb span{flex:1}
+.card>h3+.goal,.card>h3+select{margin-top:12px}
+.acc>summary h3{font-weight:700}
+#ordbox.card{margin-bottom:12px}
+.colh{display:none!important}
+.fx .fh{grid-template-columns:1fr 44px 44px;text-align:start;gap:0;margin:0 2px}
+.fx .fh h2{font-size:23px}.fx .fs{text-align:start;font-size:15px;margin:2px 2px 10px}
+.set .l1,.fx .set .l1{grid-template-columns:26px 104px 1fr 62px}
+.set:not(.now){padding-inline:12px}
+.set .no{text-align:start}
+.set:not(.now) .stp{justify-content:flex-start;gap:5px;overflow:visible}
+.set:not(.now) .stp input{width:auto;field-sizing:content;min-width:1.2em;text-align:start;font-weight:700}
+.set:not(.now) .un{min-width:0;font-size:14px}.set:not(.now) .un.w{font-size:0}.set:not(.now) .un.w::before{content:"ק״ג";font-size:14px}
+.set:not(.now) .l1 .chk{width:62px}
+.set.rq .l2 .lbl{text-align:start;padding-inline-start:12px}
+.set.rq .l2{margin:4px 0 10px}
+.ibar{gap:0;margin-top:8px}
+.nums{grid-template-columns:repeat(3,auto);justify-content:start;column-gap:30px}
+.nums b{font-size:25px}
+#rlist .it{padding:0 14px}#rlist .it summary{display:flex;align-items:center;gap:10px;min-height:58px;cursor:pointer}
+#rlist .it .t{flex:1;display:block}#rlist .it .t small{display:block;color:var(--mute);font-weight:400;font-size:14px;line-height:1.2}
+.q2{font-family:Rubik;font-weight:700;white-space:nowrap}
+#rlist .it .d{justify-content:space-between;padding-bottom:12px}.it .d .dang{margin:0}#rlist .chips{padding-bottom:12px}#rlist .chips .note{flex-basis:100%}
+.ftc h3{margin-bottom:6px}.ftc .q2.off{color:var(--mute);font-weight:500}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -215,14 +342,14 @@ th{color:var(--mute);font-weight:600}
 <h1><svg viewBox="22.0 22.0 64 64" aria-hidden="true"><path d="M27.5,54 A26.5,26.5 0 0,1 54,27.5" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="6"/><path d="M54,27.5 A26.5,26.5 0 1,1 27.5,54" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-8.5,-2.8 h17.0 a0.5,0.5 0 0 1 0.5,0.5 v4.6 a0.5,0.5 0 0 1 -0.5,0.5 h-17.0 a0.5,0.5 0 0 1 -0.5,-0.5 v-4.6 a0.5,0.5 0 0 1 0.5,-0.5z M-12.6,-13 h2.2 a2.4,2.4 0 0 1 2.4,2.4 v21.2 a2.4,2.4 0 0 1 -2.4,2.4 h-2.2 a2.4,2.4 0 0 1 -2.4,-2.4 v-21.2 a2.4,2.4 0 0 1 2.4,-2.4z M10.4,-13 h2.2 a2.4,2.4 0 0 1 2.4,2.4 v21.2 a2.4,2.4 0 0 1 -2.4,2.4 h-2.2 a2.4,2.4 0 0 1 -2.4,-2.4 v-21.2 a2.4,2.4 0 0 1 2.4,-2.4z M-19,-8 h1 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-1 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2z M18,-8 h1 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-1 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2z" fill="#fff" transform="translate(54 54) rotate(-45) scale(.88)"/></svg>עוד סט</h1>
 <div class="wk" id="wk">טוען…</div>
 <div class="coach" id="coach"></div>
-<nav id="nav"><a href="#log">אימון</a><a href="#run">ריצה</a><a href="#progress">התקדמות</a><a href="#me">הנתונים שלי</a><a href="#plan">התוכנית</a></nav>
 </div></header>
 <div id="ftb" hidden><button type="button" class="sec" id="flist">כל התרגילים</button><div class="bar"><i id="fbar"></i></div><span id="fcnt"></span><button type="button" class="sec" id="wfinish">סיום</button></div>
 <main class="wrap">
-<section id="v-log">
 <div id="upd"></div>
+<section id="v-log">
+ <div id="ft" hidden></div>
  <div id="workout"></div>
- <details class="ex wq" id="wq"><summary><span class="sm"><span class="exn">שקילה</span><span class="pl" id="wqs"></span></span><span class="cnt" id="wqc"></span></summary><div class="body">
+ <details class="card acc" id="wq"><summary><h3>שקילה</h3><span class="val" id="wqc"></span><i class="chev"></i></summary><div class="in"><p class="note" id="wqs"></p>
   <div class="row2"><label>משקל (ק״ג)<input id="wkg" inputmode="decimal" placeholder="למשל 78.4"></label><label>אחוז שומן (לא חובה)<input id="wfat" inputmode="decimal"></label><label>היקף מותן בס״מ (פעם בשבוע)<input id="wwaist" inputmode="decimal"></label></div>
   <div class="btns"><button id="wsave" type="button">שמירה</button><span class="note" id="wmsg" role="status"></span></div>
   <p class="note" id="wtip"></p></div></details>
@@ -232,8 +359,9 @@ th{color:var(--mute);font-weight:600}
 <section id="v-run" hidden>
  <div class="card" id="runrec"></div>
  <div class="card" id="hc" hidden></div>
- <div class="card">
-  <h3>רישום ריצה או שחייה</h3>
+ <h3 class="hd">ריצות אחרונות</h3>
+ <div class="list" id="rlist"></div>
+ <details class="card acc" id="rform" style="margin-top:12px"><summary><h3>רישום ריצה או שחייה ביד</h3><i class="chev"></i></summary><div class="in">
   <div class="row2" style="margin-top:8px">
    <label>תאריך<input type="date" id="rdate"></label>
    <label>סוג<select id="rtype"><option value="run">ריצה</option><option value="swim">שחייה</option><option value="other">אירובי אחר</option></select></label>
@@ -245,38 +373,45 @@ th{color:var(--mute);font-weight:600}
   <label style="margin-top:10px">הערה<input id="rnote" placeholder="למשל: גלים, חם, ברך בסדר"></label>
   <div class="btns"><button id="rsave" type="button">שמירה וניתוח</button><span class="note" id="rmsg" role="status"></span></div>
   <div id="ranal"></div>
- </div>
- <h3>ריצות אחרונות</h3>
- <div class="list" id="rlist" style="margin-top:8px"></div>
+ </div></details>
 </section>
 <section id="v-progress" hidden>
  <div id="popen"></div>
  <div class="tiles" id="ptiles"></div>
  <div class="card">
   <h3>התקדמות בתרגיל</h3>
-  <label style="margin-top:8px">תרגיל<select id="pex"></select></label>
-  <p class="note">הקו מראה את ה-1RM המשוער מהסט הטוב ביותר בכל אימון (נוסחת Epley). זה מדד להשוואה, לא שיא אמיתי.</p>
+  <select id="pex" aria-label="תרגיל" style="margin-top:10px"></select>
   <div class="chart" id="pchart"></div>
-  <details class="sub"><summary>טבלה</summary><div id="ptable"></div></details>
+  <details class="sub"><summary>טבלה והסבר</summary><p class="note">1RM משוער: המשקל שהיית מרים לחזרה אחת, לפי הסט הטוב בכל אימון (נוסחת Epley). זה מדד להשוואה, לא שיא אמיתי.</p><div id="ptable"></div></details>
  </div>
- <h3>היסטוריה</h3>
- <div class="list" id="hist" style="margin-top:8px"></div>
+ <h3 class="hd">היסטוריה</h3>
+ <div class="list" id="hist"></div>
 </section>
 <section id="v-me" hidden>
- <div class="card">
-  <h3>המטרה לתקופה הזאת</h3>
+ <details class="card acc" id="a-weight"><summary><h3>משקל גוף</h3><span class="val" id="val-weight"></span><i class="chev"></i></summary><div class="in">
+  <div class="row2" style="margin-top:8px">
+   <label>תאריך<input type="date" id="bdate"></label>
+   <label>משקל (ק״ג)<input id="bkg" inputmode="decimal"></label>
+   <label>אחוז שומן (לא חובה)<input id="bfat" inputmode="decimal"></label>
+   <label>היקף מותן (ס״מ, לא חובה)<input id="bwaist" inputmode="decimal"></label>
+  </div>
+  <div class="btns"><button id="bsave" type="button">שמירה</button><span class="note" id="bmsg" role="status"></span></div>
+  <div id="blist" style="margin-top:10px"></div>
+ </div></details>
+ <details class="card acc" id="a-goal"><summary><h3>המטרה</h3><span class="val" id="val-goal"></span><i class="chev"></i></summary><div class="in">
   <div class="goal" id="goal" style="margin-top:8px"></div>
- </div>
- <div class="card">
-  <h3>הרמות שאתה כבר עושה</h3>
+ </div></details>
+ <details class="card acc" id="a-lifts"><summary><h3>ההרמות שלך</h3><span class="val" id="val-lifts"></span><i class="chev"></i></summary><div class="in">
   <p class="note">הסט הכי טוב שעשית בחודשים האחרונים, משקל כפול חזרות. משמש לחישוב משקלי פתיחה, כדי שלא תתחיל מאפס אחרי שנה של קרוספיט.</p>
   <div id="lifts"></div>
   <label style="margin-top:10px">זמן 5 ק״מ (דקות:שניות)<input id="r5k" inputmode="numeric" placeholder="25:00"></label>
   <p class="note">משמש לחישוב קצב הריצה הקלה. אפשר להשאיר ריק, ואז הקצב יחושב מהריצות שתרשום.</p>
   <p class="note" id="setmsg" role="status"></p>
- </div>
- <div class="card">
-  <h3>טיימר ברקע</h3>
+ </div></details>
+ <details class="card acc" id="a-swaps"><summary><h3>תרגילים שהחלפת</h3><span class="val" id="val-swaps"></span><i class="chev"></i></summary><div class="in">
+  <div id="swaps"></div>
+ </div></details>
+ <details class="card acc" id="a-timer"><summary><h3>טיימר וצלילים</h3><span class="val" id="val-timer"></span><i class="chev"></i></summary><div class="in">
   <div class="goal" style="margin-top:8px">
    <label><input type="checkbox" id="nb"><span><b>טיימר צף מעל אפליקציות</b><small>חלונית קטנה עם הספירה. גוררים אותו לאן שנוח, ולחיצה עליו בזמן סט אומרת "סיימתי".</small></span></label>
    <label><input type="checkbox" id="na"><span><b>לרשום סטים לבד</b><small>כשזמן הסט נגמר הוא נרשם כבוצע במשקל המתוכנן, גם בלי ללחוץ. כבוי: הוא נרשם רק כשלוחצים "סיימתי".</small></span></label>
@@ -287,47 +422,30 @@ th{color:var(--mute);font-weight:600}
   <div class="chips" id="vol" role="group" aria-label="עוצמת הצליל" style="margin-top:8px"><button type="button" data-v="1">עדין</button><button type="button" data-v="2">רגיל</button><button type="button" data-v="3">חזק</button></div>
   <div class="btns"><button class="sec" data-snd="snd1" type="button">♪ סוף סט</button><button class="sec" data-snd="snd2" type="button">♪ סוף מנוחה</button><button class="sec" id="ntest" type="button">בדיקה במסך נעול</button></div>
   <select id="bell" hidden><option value="off"></option></select><button id="belltest" hidden></button><button id="bellstop" hidden></button><p id="bellmsg" hidden></p>
- </div>
- <div class="card">
-  <h3>גרסה ועדכונים</h3>
-  <p class="note" id="uver"></p>
-  <div class="btns"><button class="sec" id="ucheck" type="button">בדיקת עדכון</button><button class="q" id="uback" type="button">חזרה לגרסה הקודמת</button><button class="q" id="urest" type="button">שחזור נתונים מלפני העדכון</button></div>
- </div>
- <div class="card">
-  <h3>גיבוי</h3>
-  <p class="note">הנתונים שמורים בטלפון. כדאי לשמור קובץ גיבוי מדי פעם, למשל ב-Drive.</p>
-  <div class="btns"><button class="sec" id="nexp" type="button">שמירת גיבוי</button><button class="sec" id="nimp" type="button">טעינת גיבוי</button></div>
- </div>
- <div class="card">
-  <h3>הבלוק</h3>
+ </div></details>
+ <details class="card acc" id="a-block"><summary><h3>הבלוק</h3><span class="val" id="val-block"></span><i class="chev"></i></summary><div class="in">
   <p id="blockinfo"></p>
   <div class="btns"><button class="sec" id="newblock" type="button">להתחיל בלוק חדש מהיום</button></div>
- </div>
- <div class="card">
-  <h3>תרגילים שהחלפת</h3>
-  <div id="swaps"></div>
- </div>
- <div class="card">
-  <h3>משקל גוף</h3>
-  <div class="row2" style="margin-top:8px">
-   <label>תאריך<input type="date" id="bdate"></label>
-   <label>משקל (ק״ג)<input id="bkg" inputmode="decimal"></label>
-   <label>אחוז שומן (לא חובה)<input id="bfat" inputmode="decimal"></label>
-   <label>היקף מותן (ס״מ, לא חובה)<input id="bwaist" inputmode="decimal"></label>
-  </div>
-  <div class="btns"><button id="bsave" type="button">שמירה</button><span class="note" id="bmsg" role="status"></span></div>
-  <div class="list" id="blist" style="margin-top:10px"></div>
- </div>
+ </div></details>
+ <details class="card acc" id="a-ver"><summary><h3>גרסה ועדכונים</h3><span class="val" id="val-ver"></span><i class="chev"></i></summary><div class="in">
+  <p class="note" id="uver"></p>
+  <div class="btns"><button class="sec" id="ucheck" type="button">בדיקת עדכון</button><button class="q" id="uback" type="button">חזרה לגרסה הקודמת</button><button class="q" id="urest" type="button">שחזור נתונים מלפני העדכון</button></div>
+ </div></details>
+ <details class="card acc" id="a-bak"><summary><h3>גיבוי</h3><span class="val" id="val-bak"></span><i class="chev"></i></summary><div class="in">
+  <p class="note">הנתונים שמורים בטלפון. כדאי לשמור קובץ גיבוי מדי פעם, למשל ב-Drive.</p>
+  <div class="btns"><button class="sec" id="nexp" type="button">שמירת גיבוי</button><button class="sec" id="nimp" type="button">טעינת גיבוי</button></div>
+ </div></details>
 </section>
 <section id="v-plan" hidden>
  <div id="plan"></div>
 </section>
 </main>
-<div id="dock" hidden><div class="in">
+<div id="dock" hidden><div id="rbar" hidden><i></i></div><div class="in">
  <div id="rest" hidden><span class="tm" id="rtm">0:00</span><span class="lb"><b id="rlb"></b><small id="rnx"></small></span></div>
  <div class="ctl"><button type="button" id="prim"></button><button type="button" id="cpause" aria-label="השהיה"></button><button type="button" id="rplus">+30</button><button type="button" id="cstop" aria-label="עצירת הטיימר"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button></div>
  <span id="sst" hidden></span><button id="rskip" hidden></button>
 </div></div>
+<nav id="nav" aria-label="תפריט"><a href="#log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6.5 7v10M17.5 7v10M21 10v4M6.5 12h11"/></svg>אימון</a><a href="#run"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.5" r="2"/><path d="M4 20l4-1 3-5-3-3 4-4 4 3 3 1M11 14l4 2v5M8 11l4-4-4-.5L5.500 9"/></svg>ריצה</a><a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4.500-5 4 3L19 6M15 6h4v4"/></svg>התקדמות</a><a href="#me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>הנתונים שלי</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2.500v3M16 2.500v3M8 11h8M8 15.500h5"/></svg>התוכנית</a></nav>
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
 // ---------- the Android app: storage and timer live in native code (window.YNative) ----------
@@ -506,6 +624,8 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const rd=(x,inc)=>inc?fx(Math.round(x/inc)*inc):fx(x);
 const rdDown=(x,inc)=>inc?fx(Math.floor(x/inc+1e-9)*inc):fx(x);
 const e1=(w,r)=>(w||0)*(1+(r||0)/30);
+// a range such as 6-8, kept in reading order inside Hebrew text
+const rng=(a,b)=>a===b?String(a):'\u2066'+a+'–'+b+'\u2069';
 const mmss=sec=>{sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+pad(sec%60)};
 const yt=en=>'https://www.youtube.com/results?search_query='+encodeURIComponent(en+' proper form');
 const daysAgo=s=>Math.round((parse(TODAY)-parse(s))/864e5);
@@ -587,17 +707,17 @@ function fresh(day){const b=blockInfo();let id=TODAY+'_'+day;if(SES[id]||!sesLoa
  s._new=1;openSet=new Set();return s}
 
 // ---------- header & coach ----------
-function header(){const b=blockInfo();$('wk').innerHTML=`<span><b>${esc(GOALS[goal()].n)}</b> · בלוק ${b.cycle}, שבוע ${b.wk} מתוך 6</span>`}
+function header(){const b=blockInfo();$('wk').innerHTML=`<span><b>${esc(GOALS[goal()].n)}</b> · שבוע ${b.wk} מתוך 6</span>`}
 function coach(){const c=COACH[0],el=$('coach');el.textContent='';if(!c||daysAgo(c.date)>3)return;const b=document.createElement('b');b.textContent='המלצה ('+heD(c.date)+'): ';el.append(b,document.createTextNode(String(c.text||'')))}
 
 // ---------- workout ----------
 function recLine(r,L){if(L.u==='bw')return`היום: ${r.s} סטים × ${r.r} חזרות`;if(r.w==null)return`היום: ${r.s} סטים × ${r.r} חזרות, משקל לבחירתך`;return`היום: ${fmtW(r.w)} ק״ג × ${r.r}, ${r.s} סטים`}
 const UNITS={bb:'ק״ג עם המוט',db:'ק״ג ליד',m:'ק״ג',add:'ק״ג נוסף',bw:'ק״ג נוסף'};
-const setsTxt=(sets,L)=>sets.map(x=>L.u==='bw'?String(x.r):fmtW(x.w)+'×'+x.r).join(' · ');
+const setsTxt=(sets,L)=>{if(L.u==='bw'||!sets.some(x=>x.w>0))return sets.map(x=>x.r).join(', ');const g=[];for(const x of sets){const l=g.at(-1);if(l&&l.w===x.w)l.r.push(x.r);else g.push({w:x.w,r:[x.r]})}return g.map(x=>fmtW(x.w)+' ק״ג × '+x.r.join(', ')).join(' · ')};
 function howTo(L){return`<details class="sub"><summary>איך עושים את זה</summary><p class="note">שרירים: ${esc(L.m)}</p><ol>${L.how.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol><p><b>טעות נפוצה:</b> ${esc(L.err)}</p><p><a class="ext" href="${yt(L.en)}" target="_blank" rel="noopener">עוד סרטונים ביוטיוב</a></p></details>`}
 function swapBox(slot,e){const opts=[slot.d,...slot.alt].filter(id=>id!==e.ex),has=e.sets.some(x=>x.done);
  return`<details class="sub"><summary>להחליף תרגיל</summary>${has?'<p class="note">כבר סימנת סטים בתרגיל הזה. אפשר להחליף מהאימון הבא, או לבטל את הסימון.</p>':''}<div class="alt">${opts.map(id=>`<label><input type="radio" name="sw-${slot.k}" value="${id}"${has?' disabled':''}><span>${esc(LIB[id].n)}${id===slot.d?' (המקורי)':''}<small>${esc(LIB[id].m)} · <a class="ext" href="${vurl(LIB[id])}" target="_blank" rel="noopener">וידאו</a></small></span></label>`).join('')}</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" data-f="once" style="width:22px;height:22px;min-height:22px"> רק לאימון הזה</label><div class="btns"><button type="button" class="sec" data-a="swap"${has?' disabled':''}>להחליף</button></div></details>`}
-function setRow(x,j){return`<div class="set${x.done?' done':''}" data-i="${j}"><div class="l1"><span class="no">${j+1}${x.done&&x.rir!=null?`<small>R${x.rir}</small>`:''}</span><div class="stp"><button type="button" data-a="w-" aria-label="פחות משקל">−</button><input data-f="w" inputmode="decimal" value="${esc(x.w??'')}" placeholder="ק״ג" aria-label="משקל, סט ${j+1}"><button type="button" data-a="w+" aria-label="יותר משקל">+</button></div><div class="stp"><button type="button" data-a="r-" aria-label="פחות חזרות">−</button><input data-f="r" inputmode="numeric" value="${esc(x.r??'')}" aria-label="חזרות, סט ${j+1}"><button type="button" data-a="r+" aria-label="יותר חזרות">+</button></div><button type="button" class="chk" data-a="done" aria-pressed="${!!x.done}" aria-label="סט ${j+1} בוצע">✓</button></div><div class="l2"><span class="lbl">כמה עוד יכולת?</span><div class="rir" role="group" aria-label="חזרות ברזרבה">${[0,1,2,3,4].map(v=>`<button type="button" data-a="rir" data-v="${v}" aria-pressed="${x.rir===v}">${v===4?'4+':v}</button>`).join('')}</div></div></div>`}
+function setRow(x,j,u){return`<div class="set${x.done?' done':''}" data-i="${j}"><div class="l1"><span class="no">${j+1}${x.done&&x.rir!=null?`<small>R${x.rir}</small>`:''}</span><div class="stp"><button type="button" data-a="w-" aria-label="פחות משקל">−</button><input data-f="w" inputmode="decimal" value="${esc(x.w??'')}" placeholder="–" aria-label="משקל, סט ${j+1}"><span class="un w">${u}</span><button type="button" data-a="w+" aria-label="יותר משקל">+</button></div><div class="stp"><button type="button" data-a="r-" aria-label="פחות חזרות">−</button><input data-f="r" inputmode="numeric" value="${esc(x.r??'')}" aria-label="חזרות, סט ${j+1}"><span class="un">חזרות</span><button type="button" data-a="r+" aria-label="יותר חזרות">+</button></div><button type="button" class="chk" data-a="done" aria-pressed="${!!x.done}" aria-label="סט ${j+1} בוצע">✓</button></div><div class="l2"><span class="lbl">כמה עוד יכולת?</span><div class="rir" role="group" aria-label="חזרות ברזרבה">${[0,1,2,3,4].map(v=>`<button type="button" data-a="rir" data-v="${v}" aria-pressed="${x.rir===v}">${v===4?'4+':v}</button>`).join('')}</div></div></div>`}
 // only the last logged set asks how many reps were left; the first open set is outlined
 function marks(){for(const el of document.querySelectorAll('.ex[data-k]')){const e=cur.ex[el.dataset.k],l=e.sets.findLastIndex(x=>x.done),n=e.sets.findIndex(x=>!x.done);el.querySelectorAll('.set').forEach((r,j)=>{r.classList.toggle('rq',j===l);r.classList.toggle('now',j===n)})}}
 function planLine(r,t,L){const w=L.u==='bw'||(L.u==='add'&&!(r.w>0))?'משקל גוף':r.w==null?'משקל לבחירתך':'~'+fmtW(r.w)+' '+UNITS[L.u];return`${r.s} × ${r.r??t.a} חזרות · ${w} `}
@@ -605,25 +725,33 @@ function cardBody(slot){const e=cur.ex[slot.k],L=LIB[e.ex],t=tgt(slot,e.ex,cur.w
  const dn=e.sets.filter(x=>x.done).length,tot=e.sets.length;
  return`
 <div class="colh"><span>סט</span><span title="${esc(UNIT[L.u])}">${UNITS[L.u]}</span><span>חזרות</span><span></span></div>
-${e.sets.map(setRow).join('')}
+${e.sets.map((x,j)=>setRow(x,j,UNITS[L.u])).join('')}
 ${iconRow(slot,L)}${panOf[slot.k]?`<div class="pan">${{
- loop:()=>inner(loopBox(slot)),swap:()=>inner(swapBox(slot,e)),
+ swap:()=>inner(swapBox(slot,e)),
  art:()=>artBox(L),
- sets:()=>`<div class="btns" style="margin:0"><button type="button" class="sec" data-a="addset">+ סט</button>${tot>1?'<button type="button" class="sec" data-a="delset">− סט אחרון</button>':''}</div>`,
- why:()=>`<div class="tgt">טווח: ${t.s} סטים × ${t.a}–${t.b} חזרות</div>
+ more:()=>`<div class="tgt">טווח: ${t.s} סטים × ${rng(t.a,t.b)} חזרות</div>
 ${slot.ss?`<p class="note">סופרסט עם ${esc(LIB[cur.ex[slot.ss].ex].n)}: סט כאן, מיד סט שם, ואז מנוחה. העמוד יעביר אותך בין השניים.</p>`:''}
 ${t.opt?'<p class="note">השבוע אפשר להוסיף סט אחד, אם ההתאוששות טובה.</p>':''}
 <div class="rec">${esc(r.why)}${r.stall?'<span class="stall">'+esc(r.stall)+'</span>':''}</div>
-${last?`<div class="last">בפעם הקודמת (${heD(last.date)}): ${esc(setsTxt(last.sets,L))}</div>`:''}${inner(howTo(L))}`}[panOf[slot.k]]()}</div>`:''}`}
+${last?`<div class="last">בפעם הקודמת (${heD(last.date)}): ${esc(setsTxt(last.sets,L))}</div>`:''}<details class="sub"><summary>איך עושים את זה</summary>${inner(howTo(L))}</details>
+<details class="sub"${openLoop?' open':''} data-lp><summary>טיימר לתרגיל הזה</summary>${inner(loopBox(slot))}</details>
+<div class="btns"><button type="button" class="sec" data-a="addset">+ סט</button>${tot>1?'<button type="button" class="sec" data-a="delset">− סט אחרון</button>':''}</div>`}[panOf[slot.k]]()}</div>`:''}`}
+// small drawing of the first pose, beside the name
+function thumb(id){const a=artOf(id);if(!a)return'<span class="th"></span>';const[w,h,n,d]=a;return`<span class="th" aria-hidden="true"><i style="aspect-ratio:${w}/${h};${w>h?'width':'height'}:36px;--u:url(data:image/webp;base64,${d});--z:${n*100}%"></i></span>`}
+// how long this workout takes: the middle of your last ones, or an estimate from sets and rests
+function estMin(day){const h=sorted().filter(s=>s.day===day&&s.finishedAt&&s.startedAt).map(s=>(s.finishedAt-s.startedAt)/6e4).filter(m=>m>=15&&m<=180).slice(-3).sort((a,b)=>a-b);
+ const m=h.length?h[Math.floor(h.length/2)]:DAYS[day].x.reduce((a,sl)=>{const e=cur.ex[sl.k];return a+e.sets.length*(45+tgt(sl,e.ex,cur.week,cur.goal).rest/(sl.ss?2:1))},0)/60;return Math.max(5,Math.round(m/5)*5)}
+function heroHTML(d,nx){return`<div class="hero"><h2>${esc(d.n)}</h2><p>${esc(d.f)} · כ-${estMin(cur.day)} דק׳</p></div>
+<div class="chips seg" role="group" aria-label="איזה אימון">${ORDER.map(k=>`<button type="button" data-a="day" data-d="${k}" aria-pressed="${k===cur.day}"${k===nx?' aria-label="'+esc(DAYS[k].n)+', הבא בתור"':''}>${esc(DAYS[k].n)}</button>`).join('')}</div>`}
 function card(slot,i){const e=cur.ex[slot.k],L=LIB[e.ex],t=tgt(slot,e.ex,cur.week,cur.goal),h=histOf(e.ex,cur),r=recommend(e.ex,t,h),last=h.at(-1);
  const dn=e.sets.filter(x=>x.done).length,tot=e.sets.length;
- return`<details class="ex${tot&&dn>=tot?' alldone':''}" data-k="${slot.k}"${openSet.has(slot.k)?' open':''}><summary><span class="sm"><span class="exn">${i+1}. ${esc(L.n)}${slot.ss?'<span class="ssn">סופרסט</span>':''}</span><span class="pl">${esc(e.sets[0]&&e.sets[0].w>0?tot+' × '+(e.sets[0].r??t.a)+' חזרות · '+fmtW(e.sets[0].w)+' '+UNITS[L.u]:planLine(r,t,L))}</span></span><span class="cnt">${dn}/${tot}</span></summary><div class="body">${cardBody(slot)}</div></details>`}
+ return`<details class="ex${tot&&dn>=tot?' alldone':''}${i&&slot.ss&&curX()[i-1].k===slot.ss?' pr2':''}" data-k="${slot.k}"${openSet.has(slot.k)?' open':''}><summary>${thumb(e.ex)}<span class="sm"><span class="exn">${i+1}. ${esc(L.n)}</span><span class="pl">${slot.ss&&!(i&&curX()[i-1].k===slot.ss)?'<span class="ssn">סופרסט</span>':''}${esc(e.sets[0]&&e.sets[0].w>0?tot+' × '+(e.sets[0].r??t.a)+' חזרות · '+fmtW(e.sets[0].w)+' '+UNITS[L.u]:planLine(r,t,L))}${r.up&&!dn?' <b class="up" title="עולים במשקל">↑</b>':''}</span></span><span class="cnt">${dn}/${tot}</span></summary><div class="body">${cardBody(slot)}</div></details>`}
 // one row of icons under the sets; each opens its panel below, one at a time
-const panOf={};
+const panOf={};let openLoop=false;
 const inner=h=>h.replace(/^<details[^>]*><summary>[\s\S]*?<\/summary>/,'').replace(/<\/details>$/,'');
-const ICON={loop:['טיימר','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'],why:['הסבר','<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>'],how:['וידאו','<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>'],art:['איור','<circle cx="12" cy="4.5" r="2.5"/><path d="M12 8v7M5 6l7 4 7-4M12 15l-4 7M12 15l4 7"/>'],swap:['החלפה','<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'],sets:['סטים','<path d="M12 5v14M5 12h14"/>']};
-function iconRow(slot,L){return`<div class="ibar">${Object.entries(ICON).map(([p,[n,g]])=>p==='how'?`<a href="${vurl(L)}" target="_blank" rel="noopener" data-p="how" aria-label="וידאו ביוטיוב: ${esc(L.n)}"><svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>${n}</a>`:`<button type="button" data-a="pan" data-p="${p}" aria-expanded="${panOf[slot.k]===p}"${p==='loop'&&loopCfg(slot).auto?' class="on" title="הטיימר החזרתי פעיל"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>${n}</button>`).join('')}</div>`}
-function ordBox(){if(!ordD)return'<div id="ordbox" class="btns" style="margin:0 0 12px"><button type="button" class="sec" data-a="ordopen">שינוי סדר התרגילים</button>'+'</div>';
+const ICON={how:['וידאו','<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>'],art:['איור','<circle cx="12" cy="4.5" r="2.5"/><path d="M12 8v7M5 6l7 4 7-4M12 15l-4 7M12 15l4 7"/>'],swap:['החלפה','<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'],more:['עוד','<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>']};
+function iconRow(slot,L){return`<div class="ibar">${Object.entries(ICON).map(([p,[n,g]])=>p==='how'?`<a href="${vurl(L)}" target="_blank" rel="noopener" data-p="how" aria-label="וידאו ביוטיוב: ${esc(L.n)}"><svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>${n}</a>`:`<button type="button" data-a="pan" data-p="${p}" aria-expanded="${panOf[slot.k]===p}"><svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>${n}</button>`).join('')}</div>`}
+function ordBox(){if(!ordD)return'<div id="ordbox"><button type="button" class="card rowb" data-a="ordopen"><span>שינוי סדר התרגילים</span><i class="chev"></i></button></div>';
  const nm=k=>LIB[cur.ex[k].ex].n;
  return`<div id="ordbox" class="card"><h3>סדר התרגילים</h3><div class="ord">${ordD.map((u,i)=>`<div class="u"><span>${i+1}. ${u.map(k=>esc(nm(k))).join(' + ')}${u.length>1?'<small>סופרסט, זזים יחד</small>':''}</span><button type="button" data-a="ordup" data-i="${i}" aria-label="להקדים את ${esc(nm(u[0]))}"${i?'':' disabled'}>↑</button><button type="button" data-a="orddn" data-i="${i}" aria-label="לדחות את ${esc(nm(u[0]))}"${i<ordD.length-1?'':' disabled'}>↓</button></div>`).join('')}</div>
 <div class="btns"><button type="button" data-a="ordday">רק לאימון הזה</button><button type="button" data-a="ordperm">קבוע ב${esc(DAYS[cur.day].n)}</button></div><div class="btns"><button type="button" class="q" data-a="ordreset">לסדר המקורי</button><button type="button" class="q" data-a="ordx">סגירה בלי לשנות</button></div></div>`}
@@ -641,15 +769,14 @@ const focused=()=>working()&&!fList;
 function renderWorkout(){const box=$('workout');if(!cur)cur=fresh(nextDay());const d=DAYS[cur.day],nx=nextDay();
  for(const sl of d.x)if(!cur.ex[sl.k]||!LIB[cur.ex[sl.k].ex]){const id=slotEx(cur.day,sl);cur.ex[sl.k]={ex:id,sets:freshSets(sl,id,cur.week,cur.goal,cur)}}
  if(focused()){box.innerHTML=focusHTML()}
- else{const w=working();box.innerHTML=`${w?'':`<div class="chips" role="group" aria-label="איזה אימון" style="margin-bottom:10px">${ORDER.map(k=>`<button type="button" data-a="day" data-d="${k}" aria-pressed="${k===cur.day}">${esc(DAYS[k].n)}${k===nx?' · הבא':''}</button>`).join('')}</div>`}
-${curX().map(card).join('')}
+ else{const w=working();box.innerHTML=`${w?'':heroHTML(d,nx)}<div class="exl${w?'':' plan0'}">${curX().map(card).join('')}</div>
 ${ordBox()}
-<details class="more"><summary>פרטים והערה לאימון</summary><p class="note">שבוע ${cur.week}: ${esc(BLOCK[cur.week-1])}</p><label>תאריך<input type="date" id="wdate" value="${esc(cur.date)}"></label><label style="margin-top:8px">הערה<textarea id="wnote" placeholder="איך הרגשת, שינה, כאבים">${esc(cur.note||'')}</textarea></label></details>`}
+<details class="card acc"><summary><h3>תאריך והערה</h3><i class="chev"></i></summary><div class="in"><p class="note">שבוע ${cur.week}: ${esc(BLOCK[cur.week-1])}</p><label>תאריך<input type="date" id="wdate" value="${esc(cur.date)}"></label><label style="margin-top:8px">הערה<textarea id="wnote" placeholder="איך הרגשת, שינה, כאבים">${esc(cur.note||'')}</textarea></label></div></details>`}
  marks();dock()}
 function focusHTML(){const xs=curX();let i=xs.findIndex(x=>x.k===fK);if(i<0){fK=(nextUp(lastK)||{k:xs[0].k}).k;i=xs.findIndex(x=>x.k===fK)}
  const sl=xs[i],e=cur.ex[sl.k],L=LIB[e.ex],t=tgt(sl,e.ex,cur.week,cur.goal),last=histOf(e.ex,cur).at(-1),dn=e.sets.filter(x=>x.done).length;
- return`<div class="ex fx" data-k="${sl.k}" style="background:none;border:0"><div class="fh"><button type="button" data-a="fgo" data-to="${i-1}" aria-label="התרגיל הקודם"${i?'':' disabled'}>→</button><h2>${esc(L.n)}</h2><button type="button" data-a="fgo" data-to="${i+1}" aria-label="התרגיל הבא"${i<xs.length-1?'':' disabled'}>←</button></div>
-<p class="fs">תרגיל ${i+1} מתוך ${xs.length} · ${t.a}–${t.b} חזרות${sl.ss?' · סופרסט':''}${last?'<br>פעם קודמת: '+esc(setsTxt(last.sets,L)):''}</p><span class="cnt">${dn}/${e.sets.length}</span>${cardBody(sl)}</div>`}
+ return`<div class="ex fx" data-k="${sl.k}" style="background:none;border:0"><div class="fh"><h2>${esc(L.n)}</h2><button type="button" data-a="fgo" data-to="${i-1}" aria-label="התרגיל הקודם"${i?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" data-a="fgo" data-to="${i+1}" aria-label="התרגיל הבא"${i<xs.length-1?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+<p class="fs">יעד: ${rng(t.a,t.b)} חזרות${sl.ss?' · סופרסט':''}${last?'<br>פעם קודמת: '+esc(setsTxt(last.sets,L)):''}</p><span class="cnt">${dn}/${e.sets.length}</span>${cardBody(sl)}</div>`}
 function rerenderCard(k){if(focused()){renderWorkout();return}const xs=curX(),i=xs.findIndex(s=>s.k===k),el=document.querySelector(`.ex[data-k="${k}"]`);if(el&&i>=0)el.outerHTML=card(xs[i],i);marks()}
 function updCount(el){const e=cur.ex[el.dataset.k],dn=e.sets.filter(x=>x.done).length,tot=e.sets.length;el.querySelector('.cnt').textContent=dn+'/'+tot;el.classList.toggle('alldone',tot>0&&dn>=tot);return tot>0&&dn>=tot}
 // which set comes next, superset aware: in a pair, the side with fewer done sets goes next (tie: the first one)
@@ -661,12 +788,16 @@ function nextTxt(){const n=nextUp(lastK);if(!n)return'';const e=cur.ex[n.k],L=LI
 let lastK=null;
 function goTo(n,from){lastK=n?n.k:null;if(!n)return;if(focused()){const c=fK!==n.k;fK=n.k;renderWorkout();if(c)scrollTo(0,0);return}const el=document.querySelector(`.ex[data-k="${n.k}"]`);if(!el)return;if(from&&from!==el&&from.classList.contains('alldone')){from.open=false;openSet.delete(from.dataset.k)}
  if(!el.open){el.open=true;openSet.add(n.k)}const same=from===el,row=el.querySelectorAll('.set')[n.j];setTimeout(()=>{(same&&row?row:el).scrollIntoView({block:same?'nearest':'start',behavior:'smooth'})},60)}
-function dock(){const show=view==='log'&&cur&&$('analysis').hidden,f=show&&focused(),w=show&&working();$('dock').hidden=!show;$('ftb').hidden=!w;document.querySelector('header').hidden=!!f;$('wq').hidden=w;$('wcbox').hidden=!w||f;$('flist').textContent=f?'כל התרגילים':'חזרה לתרגיל';if(!show)return;
+// the menu steps aside while one exercise is on screen, and while the keyboard is open
+let fullH=innerHeight,ftReady=false;
+function menu(){const c=document.body.classList,d=!$('dock').hidden;fullH=Math.max(fullH,innerHeight);const kb=innerHeight<fullH-150;c.toggle('kb',kb);c.toggle('nonav',(d&&focused())||kb);c.toggle('docked',d);c.toggle('timed',d&&nOn());$('nav').children[0].classList.toggle('live',working()&&view!=='log')}
+addEventListener('resize',()=>menu());
+function dock(){const show=view==='log'&&cur&&$('analysis').hidden,f=show&&focused(),w=show&&working();$('dock').hidden=!show;$('ftb').hidden=!w;document.querySelector('header').hidden=!!f;$('wq').hidden=w||!$('analysis').hidden;if(ftReady)ftDraw();$('wcbox').hidden=!w||f;$('flist').textContent=f?'כל התרגילים':'חזרה לתרגיל';menu();if(!show)return;
  const all=curX().flatMap(x=>cur.ex[x.k].sets),d=all.filter(x=>x.done).length;$('fbar').style.width=100*d/all.length+'%';$('fcnt').textContent=d+'/'+all.length;nPoll()}
 // sets where RIR was marked but the ✓ was forgotten
 const rirOnly=s=>entries(s).flatMap(e=>e.sets).filter(x=>!x.done&&x.rir!=null&&x.r>0);
 
-$('workout').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ex')){d.open?openSet.add(d.dataset.k):openSet.delete(d.dataset.k)}},true);
+$('workout').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&'lp'in d.dataset)openLoop=d.open;if(d.classList&&d.classList.contains('ex')){d.open?openSet.add(d.dataset.k):openSet.delete(d.dataset.k)}},true);
 $('workout').addEventListener('click',ev=>{const b=ev.target.closest('button[data-a]');if(!b||!cur)return;const a=b.dataset.a;
  if(a==='day'){const k=b.dataset.d;if(k===cur.day)return;if(anyDone(cur)){toast('יש סטים מסומנים באימון הזה. סיים אותו או בטל אותו קודם.');return}ordD=null;cur=fresh(k);renderWorkout();return}
  if(a.startsWith('ord')){ordClick(a,b);return}
@@ -791,7 +922,7 @@ function loopBox(slot){const c=loopCfg(slot);return`<details class="sub" data-lo
 $('workout').addEventListener('change',e=>{const f=e.target.dataset.f;if(f!=='lrest'&&f!=='lwork'&&f!=='lauto')return;const k=e.target.closest('.ex').dataset.k,slot=DAYS[cur.day].x.find(x=>x.k===k),c=loopCfg(slot);
  if(!setLoaded||!db){toast('ההגדרות עוד לא נטענו. נסה שוב בעוד רגע.');return}
  if(f==='lauto')c.auto=e.target.checked;else{const v=Math.round(num(e.target.value)||0);if(v<5||v>900){toast('אפשר לבחור בין 5 ל-900 שניות.');e.target.value=f==='lrest'?c.rest:c.work;return}c[f.slice(1)]=v}
- S={...S,loops:{...(S.loops||{}),[cur.day+'.'+k]:{rest:c.rest,work:c.work,on:c.auto}}};saveSettings();if(f==='lauto')e.target.closest('.ex').querySelector('[data-p=loop]').classList.toggle('on',c.auto)});
+ S={...S,loops:{...(S.loops||{}),[cur.day+'.'+k]:{rest:c.rest,work:c.work,on:c.auto}}};saveSettings()});
 let lastPh=null;
 function tick(){if(!RT)return;const p=phase(),end=RT.ph.at(-1).end;
  if(lastPh&&lastPh!==p&&RT.ph.includes(lastPh)&&!RT.quiet){const m=bellMode();if((m==='fg'||(m==='bg'&&(!bellUrl||bellEl.paused)))&&Date.now()-lastPh.end<15000)ring(lastPh.t);else if(m==='bg')msTitle()}
@@ -826,12 +957,13 @@ function nTick(k,x,el){const n=nextUp(k);if(x.done){nBegin(k,'rest');if(n)goTo(n
 const nOn=()=>nSt.phase!=='idle'&&!!cur&&nSt.sid===cur.id;
 const IC={pause:'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>'};
 const setTx=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
-function nPoll(){nSt=JSON.parse(YN.state());if(!cur||$('dock').hidden)return;const on=nOn(),i=nSt.items[0],p=nSt.phase,timed=p==='rest'||p==='work',ps=nSt.paused>0,w=working(),left=!!nextUp(null);
- $('rest').hidden=!on;$('cpause').hidden=!on||!timed;$('rplus').hidden=!on||!timed;$('cstop').hidden=!on;$('rest').classList.toggle('over',p==='work'||p==='ready');
+function nPoll(){nSt=JSON.parse(YN.state());$('upd').hidden=view==='log'&&nOn();if(!cur||$('dock').hidden)return;const on=nOn(),i=nSt.items[0],p=nSt.phase,timed=p==='rest'||p==='work',ps=nSt.paused>0,w=working(),left=!!nextUp(null);
+ $('rest').hidden=!on;$('rbar').hidden=!on||!timed;document.body.classList.toggle('timed',on);$('cpause').hidden=!on||!timed;$('rplus').hidden=!on||!timed;$('cstop').hidden=!on;$('rest').classList.toggle('over',p==='work'||p==='ready');
+ if(on&&timed){const left=nSt.end-(ps?nSt.paused:Date.now());$('rbar').className=p==='work'?'go':'';$('rbar').firstChild.style.width=Math.max(0,Math.min(100,100*left/(nSt.end-nSt.start||1)))+'%'}
  if(on){setTx('rtm',p==='finished'?'✓':timed?mmss(Math.ceil((nSt.end-(ps?nSt.paused:Date.now()))/1000)):'סט '+(i.j+1));
-  setTx('rlb',ps?'מושהה':p==='rest'?'מנוחה':p==='finished'?'כל הסטים הסתיימו':p==='work'?'עכשיו סט '+(i.j+1):'תורך');setTx('rnx',i?(p==='rest'?'הבא: '+i.name+', סט '+(i.j+1)+' · ':i.name+' · ')+i.txt:'');
+  setTx('rlb',ps?'מושהה':p==='rest'?'מנוחה':p==='finished'?'כל הסטים הסתיימו':p==='work'?'עכשיו סט '+(i.j+1):'תורך');setTx('rnx',i?(p==='rest'?'הבא: '+(focused()&&fK===i.k?'':i.name+', ')+'סט '+(i.j+1)+' · ':focused()&&fK===i.k?'':i.name+' · ')+i.txt:'');
   const ic=ps?'play':'pause';if($('cpause').dataset.i!==ic){$('cpause').dataset.i=ic;$('cpause').innerHTML=IC[ic];$('cpause').setAttribute('aria-label',ps?'המשך':'השהיה')}}
- const a=!w?'start':!left?'finish':!on?'resume':p==='rest'?'skip':'done';$('prim').dataset.do=a;$('prim').classList.toggle('go',a==='done');
+ const a=!w?'start':!left?'finish':!on?'resume':p==='rest'?'skip':'done';$('prim').dataset.do=a;$('prim').classList.toggle('go',a==='done');$('prim').classList.toggle('quiet',a==='skip');
  setTx('prim',{start:'התחלת אימון',finish:'סיום וניתוח',resume:'הפעלת הטיימר',skip:'להתחיל עכשיו',done:'סיימתי סט '+((i?i.j:0)+1)}[a])}
 $('prim').addEventListener('click',e=>{const a=e.currentTarget.dataset.do;
  if(a==='start'){fList=false;fK=null;ordD=null;nBegin(null,'now');renderWorkout();scrollTo(0,0)}
@@ -844,7 +976,7 @@ setInterval(()=>{if(document.visibilityState==='visible')nPoll()},250);
 // a set was logged from the notification or the bubble, or the app came back to the front
 window.onNative=()=>{const was=nSt.items[0];ND=JSON.parse(YN.all());emit();
  if(iso(new Date())!==TODAY&&!working()){location.reload();return}
- nPoll();if(typeof nPerms==='function')nPerms();
+ nPoll();if(typeof nPerms==='function'){nPerms();ftDraw()}
  if(cur&&!cur._new){const d=ND['sessions/'+cur.id];if(d){const a=x=>JSON.stringify(x.ex);if(a(d)!==a(cur)){cur=JSON.parse(JSON.stringify(d));const i=nSt.items[0];if(was&&cur.ex[was.k].sets[was.j]?.done)nFrom=was.k;if(i)fK=i.k;else if(was)fK=was.k;if($('analysis').hidden){renderWorkout();if(i&&was&&i.k!==was.k)scrollTo(0,0)}header()}else if(was&&nSt.items[0]&&was.k+was.j!==nSt.items[0].k+nSt.items[0].j)nFrom=was.k}}};
 window.nativeBack=()=>{if(view!=='log'){location.hash='#log';return true}if(working()&&fList){fList=false;renderWorkout();return true}return false};
 $('bell').value=bellMode();
@@ -854,29 +986,31 @@ $('bellstop').addEventListener('click',()=>{stopRest();$('bellmsg').textContent=
 $('rskip').addEventListener('click',()=>{const p=nSt.phase;YN.act(p==='rest'?'skip':p==='finished'?'stop':'done')});
 
 // ---------- analysis ----------
-function analysisHTML(s,fresh){const d=DAYS[s.day];let n=0,vol=0;const rows=[],miss=[];
+const up1=t=>`<span class="up tr" aria-label="עלייה">▲ ${t}</span>`,dn1=t=>`<span class="dn tr" aria-label="ירידה">▼ ${t}</span>`;
+function analysisHTML(s,fresh){const d=DAYS[s.day];let n=0,vol=0,ups=0;const rows=[],miss=[];
  for(const slot of slotsIn(s.day,s.order||permOrd(s.day))){const e=s.ex&&s.ex[slot.k];const ent=e&&(Array.isArray(e)?null:e);if(!ent||!LIB[ent.ex]){miss.push(LIB[slotEx(s.day,slot)]?.n||slot.k);continue}
   const ds=doneSets(ent),L=LIB[ent.ex];if(!ds.length){miss.push(L.n);continue}n+=ds.length;for(const x of ds)vol+=(x.w||0)*x.r;
-  const prev=histOf(ent.ex,s).at(-1),b=best(ds),pb=prev?best(prev.sets):null;let cmp='';
-  if(L.u==='bw'||!b.w){const tr=ds.reduce((a,x)=>a+x.r,0),pt=prev?prev.sets.reduce((a,x)=>a+x.r,0):null;cmp=pt==null?'פעם ראשונה, זה הבסיס להשוואה.':tr>pt?`<span class="up">+${tr-pt} חזרות</span> מהפעם הקודמת.`:tr<pt?`<span class="dn">${tr-pt} חזרות</span> מהפעם הקודמת.`:'כמו בפעם הקודמת.'}
-  else{const p=pb?(b.e-pb.e)/pb.e*100:null;cmp=p==null?`פעם ראשונה. 1RM משוער ${Math.round(b.e)} ק״ג, זה הבסיס להשוואה.`:p>.5?`<span class="up">שיפור של ${p.toFixed(1)}%</span> ב-1RM המשוער (${Math.round(b.e)} ק״ג).`:p<-2?`<span class="dn">ירידה של ${Math.abs(p).toFixed(1)}%</span> ב-1RM המשוער. יום חלש קורה, נראה בפעם הבאה.`:`יציב (${Math.round(b.e)} ק״ג משוער).`}
+  const prev=histOf(ent.ex,s).at(-1),b=best(ds),pb=prev?best(prev.sets):null;let cmp='',tr='';
+  if(L.u==='bw'||!b.w){const tr1=ds.reduce((a,x)=>a+x.r,0),pt=prev?prev.sets.reduce((a,x)=>a+x.r,0):null;cmp=pt==null?'פעם ראשונה, זה הבסיס להשוואה.':tr1>pt?`<span class="up">+${tr1-pt} חזרות</span> מהפעם הקודמת.`:tr1<pt?`<span class="dn">${tr1-pt} חזרות</span> מהפעם הקודמת.`:'כמו בפעם הקודמת.';if(pt!=null&&tr1!==pt)tr=tr1>pt?up1(tr1-pt):dn1(pt-tr1)}
+  else{const p=pb?(b.e-pb.e)/pb.e*100:null;cmp=p==null?`פעם ראשונה. 1RM משוער ${Math.round(b.e)} ק״ג, זה הבסיס להשוואה.`:p>.5?`<span class="up">שיפור של ${p.toFixed(1)}%</span> ב-1RM המשוער (${Math.round(b.e)} ק״ג).`:p<-2?`<span class="dn">ירידה של ${Math.abs(p).toFixed(1)}%</span> ב-1RM המשוער. יום חלש קורה, נראה בפעם הבאה.`:`יציב (${Math.round(b.e)} ק״ג משוער).`;if(p>.5)tr=up1(p.toFixed(1)+'%');else if(p<-2)tr=dn1(Math.abs(p).toFixed(1)+'%')}
   let nx=s.next&&s.next[ent.ex];if(!nx){const t=tgt(slot,ent.ex,blockInfo().wk,s.goal||goal());const r=recommend(ent.ex,t,[...histOf(ent.ex,s),{date:s.date,id:s.id,sets:ds}]);nx={w:r.w,r:r.r,s:r.s,why:r.why}}
   const rr=ds.map(x=>x.rir).filter(v=>v!=null);
-  rows.push(`<div class="ex2"><h3>${esc(L.n)}</h3><div>בוצע: ${esc(setsTxt(ds,L))}${rr.length?' · RIR '+esc(rr.join(',')):''}</div><div>${cmp}</div><div class="nx">בפעם הבאה: ${L.u==='bw'?esc(nx.s+' סטים × '+nx.r+' חזרות'):nx.w==null?esc(nx.s+' סטים × '+nx.r):esc(fmtW(nx.w)+' ק״ג × '+nx.r+', '+nx.s+' סטים')}</div><div class="note">${esc(nx.why)}</div></div>`)}
+  if(tr.includes('up tr'))ups++;
+  rows.push(`<details class="ex2"><summary><span class="sm"><b>${esc(L.n)}</b><span>בפעם הבאה: ${L.u==='bw'?esc(nx.r+' חזרות'):nx.w==null?esc(nx.r+' חזרות'):esc(fmtW(nx.w)+' ק״ג × '+nx.r)}</span></span>${tr}<i class="chev"></i></summary><div class="in"><div>בוצע: ${esc(setsTxt(ds,L))}${rr.length?' · RIR '+esc(rr.join(',')):''}</div><div>${cmp}</div><div class="note">${esc(nx.why)}</div></div></details>`)}
  const dur=s.finishedAt&&s.startedAt?Math.round((s.finishedAt-s.startedAt)/60000):null;
  const nd=ORDER[(ORDER.indexOf(s.day)+1)%4];
- return`<div class="card an"><h2>ניתוח: ${esc(d.n)}, ${heD(s.date)}</h2>
-<p><b>${n}</b> סטים${dur&&dur<300?` · <b>${dur}</b> דקות`:''}${vol?` · נפח <b>${Math.round(vol).toLocaleString('he-IL')}</b> ק״ג`:''}</p>
+ return`<div class="card an"><h2>${fresh?'סיימת!':'ניתוח'}</h2><p class="sub1">${heD(s.date)} · ${esc(d.n)}</p>
+<div class="nums"><div><b>${n}</b><span>סטים</span></div>${dur&&dur<300?`<div><b>${dur}</b><span>דקות</span></div>`:''}${ups?`<div><b>${ups}</b><span>${ups===1?'תרגיל שהשתפר':'תרגילים שהשתפרו'}</span></div>`:vol?`<div><b>${Math.round(vol).toLocaleString('he-IL')}</b><span>נפח בק״ג</span></div>`:''}</div>
 ${miss.length?`<p class="note">לא בוצע: ${esc(miss.join(', '))}. אם זה חוזר, אפשר להחליף לתרגיל שנוח לך יותר.</p>`:''}
 ${rows.join('')}
 ${s.note?`<p class="note">ההערה שלך: ${esc(s.note)}</p>`:''}
 ${fresh?`<p><b>האימון הבא ברוטציה: ${esc(DAYS[nd].n)}.</b> הוא עובד על שרירים אחרים, אז אפשר גם מחר.${nd==='LA'||nd==='LB'?' אם יש ריצה בדרך, עדיף לא ביום שלפניו.':''}</p>`:''}
-<div class="btns">${sample?`<button type="button" class="sec" data-a="ai" data-id="${esc(s.id)}">ניתוח נוסף מ-Claude</button>`:''}${fresh?'<button type="button" data-a="next">לאימון הבא</button>':'<button type="button" class="sec" data-a="close">סגירה</button>'}</div>
+<div class="btns">${sample?`<button type="button" class="sec" data-a="ai" data-id="${esc(s.id)}">ניתוח נוסף מ-Claude</button>`:''}${fresh?'<button type="button" data-a="next">לאימון הבא</button>':`<button type="button" class="sec" data-a="close">סגירה</button><button type="button" class="dang" data-del="sessions/${esc(s.id)}">מחיקה</button>`}</div>
 <div class="ai" data-ai="${esc(s.id)}">${esc(s.ai||'')}</div></div>`}
-function showAnalysis(s,box,fresh){box.innerHTML=analysisHTML(s,fresh);box.hidden=false;if(box.id==='analysis'){$('workout').hidden=true;dock()}box.scrollIntoView({block:'start'})}
+function showAnalysis(s,box,fresh){box.innerHTML=analysisHTML(s,fresh);box.hidden=false;if(box.id==='analysis'){$('workout').hidden=true;dock();scrollTo(0,0);return}box.scrollIntoView({block:'start'})}
 function onAnClick(e){const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,box=e.currentTarget;
  if(a==='next'){box.hidden=true;box.innerHTML='';$('workout').hidden=false;cur=null;renderWorkout();scrollTo(0,0)}
- if(a==='close'){box.innerHTML=''}
+ if(a==='close'){box.innerHTML='';$('hist').scrollIntoView({block:'nearest'})}
  if(a==='ai')askClaude(b.dataset.id,b,box)}
 $('analysis').addEventListener('click',onAnClick);$('popen').addEventListener('click',onAnClick);
 async function askClaude(id,btn,box){const s=SES[id];if(!s||!sample)return;const out=box.querySelector('.ai');btn.disabled=true;out.textContent='חושב…';
@@ -906,12 +1040,12 @@ function runRec(){const g=goal(),b=blockInfo(),plan=RUNPLAN[g];let min=plan[b.wk
  const wkCount=runList().filter(r=>(r.type==='run'||r.type==='swim')&&daysAgo(r.date)<7&&daysAgo(r.date)>=0).length;
  return{min,pace,km:pace?Math.round(min*60/pace*10)/10:null,why,src,wkCount,target:RUNWEEK[g]}}
 function renderRun(){const r=runRec();
- $('runrec').innerHTML=`<h3>הריצה הבאה</h3><p style="font-size:20px;margin:8px 0"><b>${r.min} דקות</b>${r.km?` · בערך <b>${r.km} ק״מ</b>`:''}${r.pace?` · קצב <b>${mmss(r.pace-10)}–${mmss(r.pace+10)}</b> לק״מ`:''}</p>
-<p>ריצה קלה: אפשר לדבר במשפטים מלאים. ${r.pace?esc(r.src):'אין לי עדיין קצב בסיס, אז רוץ לפי התחושה הזאת. אחרי ריצה או שתיים שתרשום, אחשב קצב.'}</p>
-${r.why.map(w=>`<p>${esc(w)}</p>`).join('')}
-<p class="note">ב-7 הימים האחרונים: ${r.wkCount} אימוני אירובי. היעד למטרה הנוכחית: ${esc(r.target)} בשבוע. שחייה קלה יכולה להחליף ריצה. עדיף לא לרוץ ביום שלפני אימון רגליים, ואם זה באותו יום, לרוץ אחרי ההרמות או בהפרש של כמה שעות.</p>`;
+ $('runrec').innerHTML=`<h3>הריצה הבאה</h3><div class="nums"><div><b>${r.min}</b><span>דקות</span></div>${r.km?`<div><b>${r.km}</b><span>ק״מ, בערך</span></div>`:''}${r.pace?`<div><b>${rng(mmss(r.pace-10),mmss(r.pace+10))}</b><span>דקות לק״מ</span></div>`:''}</div>
+<p>ריצה קלה: אפשר לדבר במשפטים מלאים.</p>${r.why.map(w=>`<p>${esc(w)}</p>`).join('')}
+<p class="note">ב-7 הימים האחרונים: ${r.wkCount} · היעד: ${esc(r.target)} בשבוע</p>
+<details class="sub"><summary>איך זה נקבע ומתי לרוץ</summary><p class="note">${r.pace?esc(r.src):'אין לי עדיין קצב בסיס. אחרי ריצה או שתיים אחשב קצב.'} שחייה קלה יכולה להחליף ריצה. עדיף לא לרוץ ביום שלפני אימון רגליים, ואם זה באותו יום, לרוץ אחרי ההרמות או בהפרש של כמה שעות.</p></details>`;
  const L=runList().slice(0,20);
- $('rlist').innerHTML=L.length?L.map(x=>`<div class="it"><div class="t"><span>${heD(x.date)} · ${x.type==='swim'?'שחייה':x.type==='other'?'אירובי':'ריצה'}</span><span>${x.min?esc(x.min)+' דק׳':''}${x.km?' · '+esc(x.km)+' ק״מ':''}${x.type==='run'&&x.km>0&&x.min>0?' · '+paceTxt(x.min*60/x.km):''}</span></div><div class="d">${x.eff?'קושי '+esc(x.eff)+'/5':''}${x.note?' · '+esc(x.note):''} ${x.app?' · '+esc(appN(x.app)):''} <button type="button" class="dang" data-del="runs/${esc(x.id)}">מחיקה</button></div>${x.app&&!x.eff&&daysAgo(x.date)<=7?`<div class="chips" role="group" aria-label="כמה קשה היה?"><span class="note">כמה קשה היה?</span>${[1,2,3,4,5].map(v=>`<button type="button" data-reff="${v}" data-id="${esc(x.id)}">${v}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="note">עוד אין ריצות רשומות.</p>'}
+ $('rlist').innerHTML=L.length?L.map(x=>`<div class="it"><details><summary><span class="t"><span>${x.type==='swim'?'שחייה':x.type==='other'?'אירובי':'ריצה'}</span><small>${heD(x.date)}</small></span><b class="q2">${[x.km?esc(x.km)+' ק״מ':'',x.min?esc(x.min)+' דק׳':''].filter(Boolean).join(' · ')}</b><i class="chev"></i></summary><div class="d"><span>${[x.type==='run'&&x.km>0&&x.min>0?paceTxt(x.min*60/x.km):'',x.eff?'קושי '+esc(x.eff)+' מתוך 5':'',x.app?esc(appN(x.app)):'',esc(x.note||'')].filter(Boolean).join(' · ')}</span><button type="button" class="dang" data-del="runs/${esc(x.id)}">מחיקה</button></div></details>${x.app&&!x.eff&&daysAgo(x.date)<=7?`<div class="chips" role="group" aria-label="כמה קשה היה?"><span class="note">כמה קשה היה?</span>${[1,2,3,4,5].map(v=>`<button type="button" data-reff="${v}" data-id="${esc(x.id)}">${v}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="note">עוד אין ריצות רשומות.</p>'}
 let eff=null;
 function effChips(){$('reff').innerHTML=[1,2,3,4,5].map(v=>`<button type="button" data-v="${v}" aria-pressed="${eff===v}">${v}</button>`).join('')}
 $('reff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;eff=eff===v?null:v;effChips()});
@@ -925,7 +1059,7 @@ $('rsave').addEventListener('click',async()=>{const d={date:$('rdate').value||TO
 // ---------- runs from other apps, through Android's Health Connect (Health.java) ----------
 // An imported run keeps hc (its id there), app, start and end. settings/health: src = the chosen app, skip = imported runs the owner deleted.
 const APPN={'com.strava':'Strava','com.nike.plusgps':'Nike Run Club','com.sec.android.app.shealth':'Samsung Health','com.garmin.android.apps.connectmobile':'Garmin','com.google.android.apps.fitness':'Google Fit'},appN=p=>APPN[p]||p;
-let HS={},HL=null,hErr=false;
+let HS={},HL=null,hErr=false,rfSet=false;
 const near=(a,b,share,least)=>Math.abs(a-b)<=Math.max(least,share*Math.max(a,b));
 const sameRun=(a,b)=>a.date===b.date&&(a.type||'run')==='run'&&(b.type||'run')==='run'&&(a.km>0&&b.km>0?near(a.km,b.km,.2,.5):a.min>0&&b.min>0&&near(a.min,b.min,.25,4));
 const cross=(a,b)=>a.start<b.end&&b.start<a.end;
@@ -944,19 +1078,21 @@ async function hImport(){const src=hSrc();if(!db||!src)return;const fresh=[];
  if(fresh.length)toast(fresh.length>1?`נכנסו ${fresh.length} ריצות מ-${appN(src)}`:`נכנסה ריצה: ${fresh[0].km?fresh[0].km+' ק״מ · ':''}${fresh[0].min} דק׳ (${appN(src)})`)}
 /** a deleted import must not come back at the next read */
 async function hSkip(id){const r=RUNS[id];if(r&&r.hc)await db.doc('settings/health').set({...HS,skip:[...(HS.skip||[]).filter(x=>Date.now()-x.start<60*864e5),{hc:r.hc,start:r.start,end:r.end}],savedAt:Date.now()})}
-function renderHc(){const st=YN.health?YN.health():'none',a=hApps(),src=hSrc();$('hc').hidden=st==='none';if(st==='none')return;
+function renderHc(){const st=YN.health?YN.health():'none',a=hApps(),src=hSrc();$('hc').hidden=false;$('hc').classList.toggle('cln',st==='on');
+ if(!rfSet){rfSet=true;$('rform').open=st!=='on'}
+ if(st==='none'){const u=JSON.parse(YN.update()).status,t=u==='apk';$('hc').innerHTML=`<h3>ייבוא ריצות מ-Strava</h3><p class="note">${t?'ריצות יכולות להיכנס ליומן לבד. צריך קודם להתקין את עדכון האפליקציה.':'ריצות יכולות להיכנס ליומן לבד, בגרסה חדשה יותר של האפליקציה.'}</p><div class="btns"><button type="button" data-up="${t?'apply':'check'}">${t?'התקנת העדכון':'בדיקת עדכון'}</button></div>`;return}
  $('hc').innerHTML=st==='off'?`<h3>ריצות נכנסות לבד</h3><p class="note">ריצות מ-Strava, מ-Samsung Health או מכל אפליקציה שכותבת ל-Health Connect ייכנסו ליומן בלי הקלדה. מאשרים פעם אחת "פעילות גופנית" ו"מרחק".</p><div class="btns"><button type="button" data-hc="health">חיבור</button>${YN.pref('hcasked')?'<button type="button" class="q" data-hc="healthset">לא נפתח? להגדרות</button>':''}</div>`
  :hErr?'<p class="note">לא הצלחתי לקרוא מ-Health Connect. אנסה שוב בפתיחה הבאה.</p>'
  :!HL?'<p class="note">קורא ריצות מ-Health Connect…</p>'
  :!a.length&&!src?'<p class="note">מחובר ל-Health Connect, ועוד אין שם ריצות מהחודש האחרון. צריך להפעיל את השיתוף ל-Health Connect גם באפליקציית הריצה.</p>'
  :a.some(x=>x!==src)?`<p class="note">${src?'ריצות נכנסות לבד מ:':'יש ריצות מכמה אפליקציות. מאיזו לקחת?'}</p><div class="chips" role="group" aria-label="מקור הריצות">${[...new Set([...a,...(src?[src]:[])])].map(x=>`<button type="button" data-src="${esc(x)}" aria-pressed="${x===src}">${esc(appN(x))}</button>`).join('')}</div>`
  :`<p class="note">✓ ריצות נכנסות לבד מ-${esc(appN(src))}</p>`}
-$('hc').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.hc){YN.setPref('hcasked',true);YN.ask(b.dataset.hc);return}
+$('hc').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.up){b.dataset.up==='apply'?YN.applyUpdate():YN.checkUpdate(true);return}if(b.dataset.hc){YN.setPref('hcasked',true);YN.ask(b.dataset.hc);return}
  if(b.dataset.src&&db){await db.doc('settings/health').set({...HS,src:b.dataset.src,savedAt:Date.now()});await hImport();renderHc()}});
 $('rlist').addEventListener('click',async e=>{const b=e.target.closest('[data-reff]'),r=b&&RUNS[b.dataset.id];if(r&&db)await db.doc('runs/'+b.dataset.id).set({...r,eff:+b.dataset.reff,savedAt:Date.now()})});
 
 // ---------- me ----------
-function renderMe(){const g=goal();
+function renderMe(){const g=goal();meVals();
  $('goal').innerHTML=Object.entries(GOALS).map(([k,v])=>`<label><input type="radio" name="goal" value="${k}"${k===g?' checked':''}${setLoaded?'':' disabled'}><span><b>${esc(v.n)}</b><small>${esc(v.d)}</small></span></label>`).join('');
  const lf=S.lifts||{};
  $('lifts').innerHTML=`<div class="scroll"><table><thead><tr><th>תרגיל</th><th>ק״ג</th><th>חזרות</th><th>1RM משוער</th></tr></thead><tbody>${LIFTS.map(([k,n])=>{const l=lf[k]||{};return`<tr><td>${esc(n)}</td><td><input data-l="${k}" data-f="w" inputmode="decimal" value="${esc(l.w??'')}" aria-label="${esc(n)} ק״ג"${setLoaded?'':' disabled'} style="min-width:4.5em"></td><td><input data-l="${k}" data-f="r" inputmode="numeric" value="${esc(l.r??'')}" aria-label="${esc(n)} חזרות"${setLoaded?'':' disabled'} style="min-width:3.5em"></td><td>${l.w>0&&l.r>0?Math.round(e1(l.w,l.r))+' ק״ג':''}</td></tr>`}).join('')}</tbody></table></div>`;
@@ -965,7 +1101,10 @@ function renderMe(){const g=goal();
  const sw=Object.entries(swaps()).filter(([k,v])=>LIB[v]);
  $('swaps').innerHTML=sw.length?sw.map(([k,v])=>{const[d,s]=k.split('.');const sl=DAYS[d]&&DAYS[d].x.find(x=>x.k===s);return sl?`<div class="it"><div class="t"><span>${esc(DAYS[d].n)}: ${esc(LIB[v].n)}</span><button type="button" class="q" data-unswap="${esc(k)}">להחזיר ל${esc(LIB[sl.d].n)}</button></div></div>`:''}).join(''):'<p class="note">לא החלפת תרגילים. אפשר להחליף מתוך כל תרגיל בלשונית אימון.</p>';
  const B=Object.entries(BODY).map(([id,v])=>({...v,id})).filter(x=>x.date).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12);
- $('blist').innerHTML=B.map(x=>`<div class="it"><div class="t"><span>${heD(x.date)}</span><span>${esc(x.kg??'')} ק״ג${x.fat?' · שומן '+esc(x.fat)+'%':''}${x.waist?' · מותן '+esc(x.waist):''}</span></div><div class="d"><button type="button" class="dang" data-del="body/${esc(x.id)}">מחיקה</button></div></div>`).join('')}
+ $('blist').innerHTML=B.map(x=>`<div class="pr"><div class="nm">${esc(x.kg??'')} ק״ג<small>${heD(x.date)}${x.fat?' · שומן '+esc(x.fat)+'%':''}${x.waist?' · מותן '+esc(x.waist):''}</small></div><button type="button" class="dang" data-del="body/${esc(x.id)}">מחיקה</button></div>`).join('')}
+// what each closed card says about itself
+function meVals(){const st=bodyStats(),lf=S.lifts||{},b=blockInfo(),n=Object.keys(swaps()).length,v=(i,t)=>$('val-'+i).textContent=t;
+ v('weight',st.avg!=null?fmtW(st.avg)+' ק״ג':'');v('goal',GOALS[goal()].n);v('lifts',LIFTS.filter(([k])=>lf[k]&&lf[k].w>0&&lf[k].r>0).length+' מתוך '+LIFTS.length);v('swaps',n||'אין');v('block','שבוע '+b.wk+' מתוך 6')}
 let setT=null,setDirty=false;
 async function putSettings(){if(!setLoaded||!db)return;clearTimeout(setT);setDirty=false;try{await db.doc('settings/main').set(JSON.parse(JSON.stringify(S)));$('setmsg').textContent='נשמר ✓'}catch(e){setDirty=true;$('setmsg').textContent='לא נשמר. נסה שוב.';toast('ההגדרה לא נשמרה. בדוק את החיבור.');setTimeout(()=>{if(setDirty)putSettings()},15000)}}
 function saveSettings(){if(!setLoaded||!db)return;clearTimeout(setT);setDirty=true;$('setmsg').textContent='שומר…';setT=setTimeout(putSettings,500)}
@@ -991,7 +1130,7 @@ function rateVerdict(st){if(st.pct==null)return'';const g=goal(),[lo,hi]=BODYRAT
  return st.pct<lo?`לאט מהיעד (${lo}% עד ${hi}% בחודש). אם זה נמשך עוד שבועיים, כדאי להוסיף קצת אוכל, בערך 200 קלוריות ביום.`:`מהר מהיעד (${lo}% עד ${hi}% בחודש), וחלק מזה כנראה שומן. כדאי להוריד קצת, בערך 200 קלוריות ביום.`}
 function renderWQ(){const st=bodyStats(),t=BODY[TODAY]||{};
  $('wqs').textContent=st.avg!=null?'ממוצע 7 ימים: '+fmtW(st.avg)+' ק״ג'+(st.rate!=null?' · '+rateTxt(st):''):st.n?'אין שקילה בשבוע האחרון':'בבוקר, אחרי שירותים ולפני אוכל';
- const c=$('wqc');c.textContent=st.today?'היום ✓':'עוד לא היום';c.classList.toggle('ok',st.today);
+ const c=$('wqc');c.textContent=st.today?'היום ✓':st.avg!=null?fmtW(st.avg)+' ק״ג':'';c.classList.toggle('ok',st.today);
  const tips=[],v=rateVerdict(st);if(v)tips.push(v);if(st.rate==null&&st.n)tips.push(rateTxt(st)+'.');
  if(!st.waist)tips.push('עוד אין מדידת מותן. מודדים עם סרט בגובה הטבור, פעם בשבוע.');else if(st.waist.ago>=7)tips.push(`המדידה האחרונה של המותן הייתה לפני ${st.waist.ago} ימים (${fmtW(st.waist.v)} ס״מ).`);
  tips.push('אחוז השומן מהמשקל מושפע משתייה, אז מסתכלים רק על המגמה לאורך חודש.');$('wtip').textContent=tips.join(' ');
@@ -1004,14 +1143,16 @@ $('wsave').addEventListener('click',async()=>{const ok=await saveBody(TODAY,num(
 // ---------- progress ----------
 function exWithHist(){const c={};for(const s of sorted())for(const e of entries(s))if(doneSets(e).length)c[e.ex]=(c[e.ex]||0)+1;return Object.keys(c).sort((a,b)=>(LIB[b].c-LIB[a].c)||(c[b]-c[a]))}
 let pexSel=null;
-function renderProgress(){const done=sorted().filter(isDone),wk=done.filter(s=>daysAgo(s.date)<7&&daysAgo(s.date)>=0);
+function renderProgress(){const op=$('popen').querySelector('[data-ai]');if(op&&!SES[op.dataset.ai])$('popen').innerHTML='';
+ const done=sorted().filter(isDone),wk=done.filter(s=>daysAgo(s.date)<7&&daysAgo(s.date)>=0);
  const sets7=wk.reduce((a,s)=>a+entries(s).reduce((b,e)=>b+doneSets(e).length,0),0),runs7=runList().filter(r=>daysAgo(r.date)<7&&daysAgo(r.date)>=0).length;
- $('ptiles').innerHTML=`<div class="tile"><b>${wk.length}</b><span>אימוני כוח ב-7 ימים</span></div><div class="tile"><b>${sets7}</b><span>סטים ב-7 ימים</span></div><div class="tile"><b>${runs7}</b><span>אירובי ב-7 ימים</span></div>${(()=>{const st=bodyStats();return st.avg!=null?`<div class="tile"><b>${fmtW(st.avg)}</b><span>ממוצע משקל 7 ימים${st.rate!=null?", "+esc(rateTxt(st)):""}</span></div>`:""})()}`;
+ const st=bodyStats(),tile=(v,t)=>`<div class="tile"><b>${v}</b><span>${t}</span></div>`;
+ $('ptiles').innerHTML=tile(wk.length,'אימוני כוח ב-7 ימים')+tile(sets7,'סטים ב-7 ימים')+tile(runs7,'אירובי ב-7 ימים')+(st.avg!=null?tile(fmtW(st.avg),st.rate!=null?`ק״ג · ${st.rate>0?'+':''}${fmtW(st.rate)} בחודש`:'ק״ג, ממוצע 7 ימים'):tile('–','משקל, עוד אין שקילה'));
  const ids=exWithHist();if(bodyList().length)ids.push('__bw');if(!ids.includes(pexSel))pexSel=ids[0]||null;
  $('pex').innerHTML=ids.length?ids.map(id=>`<option value="${id}"${id===pexSel?' selected':''}>${id==='__bw'?'משקל גוף (ממוצע 7 ימים)':esc(LIB[id].n)}</option>`).join(''):'<option>עוד אין נתונים</option>';$('pex').disabled=!ids.length;
  chart();
  const H=sorted().reverse().slice(0,40);
- $('hist').innerHTML=H.length?H.map(s=>{const n=entries(s).reduce((a,e)=>a+doneSets(e).length,0);return`<div class="it"><div class="t"><span>${heD(s.date)} · ${esc(DAYS[s.day].n)}</span><span>${n} סטים${isDone(s)?'':' · פתוח'}</span></div><div class="d"><button type="button" class="q" data-open="${esc(s.id)}">ניתוח</button> <button type="button" class="dang" data-del="sessions/${esc(s.id)}">מחיקה</button></div></div>`}).join(''):'<p class="note">עוד אין אימונים רשומים.</p>'}
+ $('hist').innerHTML=H.length?H.map(s=>{const n=entries(s).reduce((a,e)=>a+doneSets(e).length,0);return`<button type="button" class="it" data-open="${esc(s.id)}"><span class="t"><span>${esc(DAYS[s.day].n)}</span><span>${heD(s.date)} · ${n} סטים${isDone(s)?'':' · פתוח'}</span></span><i class="chev"></i></button>`}).join(''):'<p class="note">עוד אין אימונים רשומים.</p>'}
 $('pex').addEventListener('change',e=>{pexSel=e.target.value;chart()});
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const s=SES[b.dataset.open];if(s)showAnalysis(s,$('popen'),false)});
 function chart(){const box=$('pchart'),tb=$('ptable');if(pexSel==='__bw')return drawChart(box,tb,null);if(!pexSel||!LIB[pexSel]){box.innerHTML='<p class="note">אחרי האימון הראשון יופיע כאן גרף.</p>';tb.innerHTML='';return}
@@ -1022,17 +1163,17 @@ function chart(){const box=$('pchart'),tb=$('ptable');if(pexSel==='__bw')return 
 function drawChart(box,tb,o){if(!o){const B=bodyList();tb.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>תאריך</th><th>שקילה</th><th>ממוצע 7 ימים</th><th>שומן</th><th>מותן</th></tr></thead><tbody>${B.slice().reverse().map(x=>`<tr><td>${heD(x.date)}</td><td>${fmtW(x.kg)}</td><td>${fmtW(x.avg)}</td><td>${x.fat?esc(x.fat)+'%':''}</td><td>${x.waist?esc(x.waist):''}</td></tr>`).join('')}</tbody></table></div>`;
   if(B.length<2){box.innerHTML='<p class="note">צריך לפחות שתי שקילות כדי לראות קו.</p>';return}o={pts:B.map(x=>({date:x.date,v:x.avg,tip:`${heD(x.date)}: שקילה ${fmtW(x.kg)}, ממוצע 7 ימים ${fmtW(x.avg)} ק״ג`})),title:'משקל גוף, ממוצע 7 ימים'}}
  const pts=o.pts;
- const W=640,H=240,ml=44,mr=12,mt=14,mb=28,vs=pts.map(p=>p.v),lo0=Math.min(...vs),hi0=Math.max(...vs),padv=Math.max(1,(hi0-lo0)*.15),lo=Math.floor(lo0-padv),hi=Math.ceil(hi0+padv);
+ const W=340,H=180,ml=30,mr=10,mt=12,mb=24,vs=pts.map(p=>p.v),lo0=Math.min(...vs),hi0=Math.max(...vs),padv=Math.max(1,(hi0-lo0)*.15),lo=Math.floor(lo0-padv),hi=Math.ceil(hi0+padv);
  const X=i=>ml+(W-ml-mr)*(pts.length===1?.5:i/(pts.length-1)),Y=v=>mt+(H-mt-mb)*(1-(v-lo)/(hi-lo||1));
  const ticks=[lo,Math.round((lo+hi)/2),hi];
  const lbl=[0,Math.floor((pts.length-1)/2),pts.length-1].filter((v,i,a)=>a.indexOf(v)===i);
- box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title)}">
+ const df=fx(Math.round((vs.at(-1)-vs[0])*10)/10);box.innerHTML=`<div class="big">${fmtW(vs.at(-1))}<small>${df>0?'עלייה של '+df:df<0?'ירידה של '+-df:'בלי שינוי'} מאז ${heD(pts[0].date)}</small></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title)}">
 ${ticks.map(t=>`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" stroke-width="1"/><text x="${ml-6}" y="${Y(t)+4}" font-size="12" fill="var(--mute)" text-anchor="end" direction="ltr">${t}</text>`).join('')}
-${lbl.map(i=>`<text x="${X(i)}" y="${H-8}" font-size="12" fill="var(--mute)" text-anchor="middle">${heD(pts[i].date)}</text>`).join('')}
+${lbl.map(i=>`<text x="${X(i)}" y="${H-8}" font-size="12" fill="var(--mute)" direction="ltr" text-anchor="${i===0&&pts.length>1?'start':i===pts.length-1&&i?'end':'middle'}">${heD(pts[i].date)}</text>`).join('')}
 <polyline fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>
 ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="var(--red)" stroke="var(--card)" stroke-width="2"/>`).join('')}
 <line id="cx" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="var(--mute)" stroke-width="1" visibility="hidden"/>
-<rect x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent" id="hov"/></svg><div class="tip" id="tip" hidden></div>`;
+<rect x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent" id="hov"/></svg><div class="tip" id="tip" hidden></div></div>`;
  const svg=box.querySelector('svg'),tip=$('tip'),cx=$('cx');
  const mv=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(X(i)-x);if(d<bd){bd=d;bi=i}});const p=pts[bi];cx.setAttribute('x1',X(bi));cx.setAttribute('x2',X(bi));cx.setAttribute('visibility','visible');tip.hidden=false;tip.textContent=p.tip;tip.style.left=(X(bi)/W*r.width)+'px';tip.style.top=(Y(p.v)/H*r.height)+'px'};
  const out=()=>{tip.hidden=true;cx.setAttribute('visibility','hidden')};
@@ -1041,13 +1182,17 @@ ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="var(--red)" st
 // ---------- plan ----------
 // weekly hard sets per muscle for one rotation of the 4 workouts, following swaps and goal
 function volume(g){const v={};for(const m in MUSC)v[m]={d:0,t:0};for(const k of ORDER)for(const sl of DAYS[k].x){const id=slotEx(k,sl),t=tgt(sl,id,2,g);for(const [m,w] of (MW[id]||[])){if(!v[m])continue;v[m].t+=t.s*w;if(w===1)v[m].d+=t.s}}return v}
-function volHTML(g){const v=volume(g);return`<div class="scroll"><table class="stack"><thead><tr><th>שריר</th><th>סטים ישירים</th><th>כולל עקיפים</th><th>טווח יעד</th><th>מצב</th></tr></thead><tbody>${Object.entries(MUSC).map(([m,[n,lo,hi]])=>{const x=v[m],t=fx(x.t),st=t<lo?'מתחת לטווח':t>hi?'מעל הטווח':'בטווח';return`<tr><td>${esc(n)}</td><td>${x.d}</td><td>${t}</td><td>${lo}–${hi}</td><td>${st}</td></tr>`}).join('')}</tbody></table></div>`}
-function renderPlan(){const g=goal(),b=blockInfo();
+function volHTML(g){const v=volume(g),mx=Math.max(...Object.entries(MUSC).map(([m,x])=>Math.max(x[2],v[m].t)));return Object.entries(MUSC).map(([m,[n,lo,hi]])=>{const x=v[m],t=fx(x.t),out=t<lo?'מתחת ליעד':t>hi?'מעל היעד':'';return`<div class="vb"><div class="t"><b>${esc(n)}</b><span><b>${t}</b> <small${out?' class="w"':''}>${out||'יעד'} ${rng(lo,hi)}</small></span></div><div class="bar" aria-hidden="true"><u style="inset-inline-start:${lo/mx*100}%;width:${(hi-lo)/mx*100}%"></u><i style="width:${t/mx*100}%"></i></div></div>`}).join('')}
+// long text stays closed until asked for: every card becomes a line that opens, the four workouts first
+function foldPlan(b){const box=$('plan'),was=new Set([...box.querySelectorAll('details.acc[open]')].map(x=>x.dataset.t));return()=>{for(const c of [...box.querySelectorAll('.card')]){const h=c.querySelector('h2,h3'),t=h.textContent,d=document.createElement('details'),k=c.dataset.top;h.remove();
+  d.className='card acc';d.dataset.t=t;d.open=was.has(t);d.innerHTML=`<summary><h3>${esc(t)}</h3><span class="val">${k?esc(DAYS[k].f):t.startsWith('בלוק')?'עכשיו שבוע '+b.wk:''}</span><i class="chev"></i></summary><div class="in">${c.innerHTML}</div>`;c.replaceWith(d);if(k)d.dataset.top=k}
+ box.prepend(...box.querySelectorAll('[data-top]'))}}
+function renderPlan(){const g=goal(),b=blockInfo(),fold=foldPlan(b);
  $('plan').innerHTML=`<div class="card"><h2>איך התוכנית עובדת</h2>
 <p><b>בלי ימים קבועים.</b> ארבעה אימונים מתחלפים לפי הסדר: עליון A, תחתון A, עליון B, תחתון B. בכל פעם שאתה מגיע לחדר הכושר, העמוד מציע את הבא בתור. פספסת יום? פשוט ממשיכים מאיפה שעצרת.</p>
 <p><b>כמה פעמים:</b> 3 עד 5 פעמים בשבוע. יעד טוב הוא ארבעה אימוני כוח בכל 7 עד 9 ימים. כל שריר עובד פעמיים בסבב, וזה מה שהמחקר מראה שעובד הכי טוב לבניית שריר כשהנפח שווה.</p>
 <p><b>שבוע בבלוק</b> מתקדם כל 4 אימונים, לא לפי לוח השנה. ככה שבוע עמוס לא שובר את התוכנית.</p>
-<p><b>מכשיר תפוס?</b> בראש האימון יש כפתור "שינוי סדר התרגילים", רק לפעם הזאת או קבוע.</p>
+<p><b>מכשיר תפוס?</b> מתחת לרשימת התרגילים יש כפתור "שינוי סדר התרגילים", רק לפעם הזאת או קבוע.</p>
 <p><b>אחרי כל אימון</b> לוחצים "סיום וניתוח" ומקבלים משקל וחזרות לכל תרגיל בפעם הבאה. הכלל: כשכל הסטים מגיעים לקצה העליון של טווח החזרות, מעלים משקל. כשרוב הסטים נופלים מתחת לטווח, מורידים קצת.</p></div>
 <div class="card"><h3>התאמה לרקע שלך בקרוספיט</h3>
 <p>יש לך כבר טכניקה וכוח בתרגילים הגדולים, אז לא מתחילים מאפס. רשום בלשונית "הנתונים שלי" את הסט הכי טוב שלך בלחיצת חזה, סקוואט, דדליפט ולחיצת כתפיים, ומשקלי הפתיחה יחושבו מהם.</p>
@@ -1055,8 +1200,8 @@ function renderPlan(){const g=goal(),b=blockInfo();
 <div class="card"><h3>מה משתנה לפי המטרה</h3><p>המטרה עכשיו: <b>${esc(GOALS[g].n)}</b>. משנים אותה בלשונית "הנתונים שלי".</p>
 <div class="scroll"><table class="stack"><thead><tr><th>מטרה</th><th>מה משתנה</th></tr></thead><tbody>${Object.values(GOALS).map(v=>`<tr><td>${esc(v.n)}</td><td>${esc(v.d)}</td></tr>`).join('')}</tbody></table></div></div>
 <div class="card"><h3>בלוק של 6 שבועות</h3><div class="scroll"><table class="stack"><thead><tr><th>שבוע</th><th>מה עושים</th><th>ריצה</th></tr></thead><tbody>${BLOCK.map((t,i)=>`<tr${i+1===b.wk?' style="font-weight:700"':''}><td>${i+1}${i+1===b.wk?' (עכשיו)':''}</td><td>${esc(t)}</td><td>${RUNPLAN[g][i]} דק׳</td></tr>`).join('')}</tbody></table></div></div>
-${ORDER.map(k=>{const d=DAYS[k];return`<div class="card"><h3>${esc(d.n)}: ${esc(d.f)}</h3><div class="scroll"><table class="stack"><thead><tr><th>תרגיל</th><th>סטים × חזרות</th><th>RIR</th><th>מנוחה</th></tr></thead><tbody>${slotsIn(k,permOrd(k)).map(sl=>{const id=slotEx(k,sl),t=tgt(sl,id,b.wk,g);return`<tr><td>${esc(LIB[id].n)}${id!==sl.d?' (הוחלף)':''}</td><td>${t.s} × ${t.a}–${t.b}</td><td>${t.lo===t.hi?t.lo:t.lo+'–'+t.hi}</td><td>${mmss(t.rest)}</td></tr>`}).join('')}</tbody></table></div></div>`}).join('')}
-<div class="card"><h3>כמה עבודה מקבל כל שריר</h3><p>סטים קשים לכל שריר בסבב אחד של ארבעת האימונים, כלומר בערך שבוע כשמתאמנים 4 פעמים. סט ישיר הוא תרגיל שהשריר הוא העיקרי בו. סט עקיף נספר כחצי, למשל יד אחורית בלחיצת חזה. הטבלה מתעדכנת לפי המטרה ולפי התרגילים שהחלפת.</p>
+${ORDER.map(k=>{const d=DAYS[k];return`<div class="card" data-top="${k}"><h3>${esc(d.n)}</h3>${slotsIn(k,permOrd(k)).map(sl=>{const id=slotEx(k,sl),t=tgt(sl,id,b.wk,g);return`<div class="pr">${thumb(id)}<div class="nm">${esc(LIB[id].n)}${id!==sl.d?' (הוחלף)':''}<small>RIR ${rng(t.lo,t.hi)} · מנוחה ${mmss(t.rest)}</small></div><span class="q2">${t.s} × ${rng(t.a,t.b)}</span></div>`}).join('')}</div>`}).join('')}
+<div class="card"><h3>כמה עבודה מקבל כל שריר</h3><p>סטים קשים לכל שריר בסבב אחד של ארבעת האימונים, כלומר בערך שבוע כשמתאמנים 4 פעמים. סט עקיף נספר כחצי, למשל יד אחורית בלחיצת חזה. האזור הירוק הוא טווח היעד. מתעדכן לפי המטרה ולפי התרגילים שהחלפת.</p>
 ${volHTML(g)}
 <p class="note">הכתף הקדמית מקבלת כמעט את כל העבודה שלה מהלחיצות, ולכן אין לה תרגיל ישיר. הגב התחתון עובד בדדליפט רומני, בסקוואט ובפשיטת גו.</p></div>
 <div class="card"><h3>למה התוכנית בנויה ככה</h3><ul>
@@ -1069,18 +1214,27 @@ ${volHTML(g)}
 <li><b>ריצה:</b> ריצה קלה של 20 עד 40 דקות לא פוגעת בבניית שריר. עדיף לא באותו יום עם תחתון, או לפחות 6 שעות אחריו.</li></ul>
 <p class="note">מקורות עיקריים: Pelland ועמיתים 2024 על נפח ותדירות, Refalo ועמיתים 2024 על כשל, Maeo ועמיתים 2021 ו-2023 על כפיפת ברך בישיבה ופשיטה מעל הראש, Wolf ועמיתים 2023 על אימון במתיחה, Schumann ועמיתים 2022 על שילוב ריצה וכוח.</p></div>
 <div class="card"><h3>חימום</h3><p>5 דקות אופניים או חתירה קלה. לפני התרגיל הראשון: 2 עד 3 סטי חימום עולים (למשל 50%, 70%, 85% ממשקל העבודה) עם מעט חזרות. סטי חימום לא רושמים.</p></div>
-<p class="note">היומן הזה הוא האפליקציה בטלפון. ההסברים והמקורות המלאים נמצאים <a href="https://claude.ai/artifact/A1wNTW5HCebgXVnVbfJ55Y" target="_blank" rel="noopener">במסמך התוכנית</a>. כשהמסמך והעמוד שונים, העמוד מעודכן יותר.</p>`}
+<p class="note">היומן הזה הוא האפליקציה בטלפון. ההסברים והמקורות המלאים נמצאים <a href="https://claude.ai/artifact/A1wNTW5HCebgXVnVbfJ55Y" target="_blank" rel="noopener">במסמך התוכנית</a>. כשהמסמך והעמוד שונים, העמוד מעודכן יותר.</p>`;fold()}
 
 // ---------- routing ----------
 const VIEWS=['log','run','progress','me','plan'];
 function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'log';for(const x of VIEWS)$('v-'+x).hidden=x!==view;for(const a of $('nav').children)a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+view);
- if(view==='progress')renderProgress();if(view==='run')renderRun();if(view==='me')renderMe();if(view==='plan')renderPlan();dock()}
+ if(view==='progress')renderProgress();if(view==='run')renderRun();if(view==='me')renderMe();if(view==='plan')renderPlan();dock();$('upd').hidden=view==='log'&&nOn();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 // ---------- native settings ----------
-function nPerms(){const p=YN.perms(),row=(k,t)=>p.includes(k)?'':`<div class="btns"><button type="button" data-ask="${k}">${t}</button></div>`;$('nb').checked=YN.pref('bubble')&&p.includes('o');$('na').checked=YN.pref('autolog');$('nperm').innerHTML=row('n','לאשר התראות')+row('b','לאפשר פעולה ברקע בלי הגבלת סוללה')}
+function nPerms(){const p=YN.perms(),row=(k,t)=>p.includes(k)?'':`<div class="btns"><button type="button" data-ask="${k}">${t}</button></div>`;$('nb').checked=YN.pref('bubble')&&p.includes('o');$('na').checked=YN.pref('autolog');$('nperm').innerHTML=row('n','לאשר התראות')+row('b','לאפשר פעולה ברקע בלי הגבלת סוללה');const m=!!$('nperm').innerHTML;$('val-timer').textContent=m?'חסר אישור':$('nb').checked?'טיימר צף פעיל':'';$('val-timer').classList.toggle('w',m)}
+// The countdown over other apps needs two permissions and was off until someone found it in the settings. Ask on the home screen, one step at a time.
+const FTK='yoman-ft';let ftAsked=null;
+const FT={n:['התראה עם הטיימר','גם במסך הנעילה'],o:['חלון צף מעל אפליקציות','ליד המוזיקה או הסרטון'],b:['לפעול גם אחרי זמן ארוך ברקע','כדי שסמסונג לא תעצור את הטיימר']};
+const ftLeft=()=>{const p=YN.perms();return Object.keys(FT).filter(k=>!p.includes(k)||(k==='o'&&!YN.pref('bubble')))};
+function ftDraw(){const l=ftLeft(),b=$('ft');b.hidden=!l.length||lsGet(FTK)==='no'||nOn()||working()||!$('analysis').hidden;if(b.hidden){b.innerHTML='';return}
+ const k=l[0],stuck=ftAsked===k;b.innerHTML=`<div class="card ftc"><h3>להציג את הטיימר מחוץ לאפליקציה</h3>${Object.entries(FT).map(([q,[t,d]])=>`<div class="pr"><div class="nm">${t}<small>${d}</small></div><span class="q2 ${l.includes(q)?'off':'up'}">${l.includes(q)?'כבוי':'✓'}</span></div>`).join('')}
+${stuck?`<p class="note">${k==='o'?'במסך שנפתח בוחרים "עוד סט" ומפעילים. אם הטלפון חוסם: הגדרות, אפליקציות, עוד סט, שלוש הנקודות למעלה, ואז אישור הגדרות מוגבלות.':'עוד לא אושר. אפשר לנסות שוב.'}</p>`:''}<div class="btns"><button type="button" data-ft="${k}">${l.length<3||stuck?'המשך':'הפעלה'}</button><button type="button" class="q" data-ft="no">לא עכשיו</button></div></div>`}
+$('ft').addEventListener('click',e=>{const k=e.target.closest('[data-ft]')?.dataset.ft;if(!k)return;if(k==='no')lsSet(FTK,'no');else{if(k==='o')YN.setPref('bubble',true);if(!YN.perms().includes(k)){ftAsked=k;YN.ask(k)}}ftDraw();nPerms()});
+const onShow0=window.onShow;window.onShow=()=>{onShow0();nPerms();ftDraw()};
 $('nperm').addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(b)YN.ask(b.dataset.ask)});
-$('nb').addEventListener('change',e=>{YN.setPref('bubble',e.target.checked);if(e.target.checked&&!YN.perms().includes('o'))YN.ask('o')});
+$('nb').addEventListener('change',e=>{YN.setPref('bubble',e.target.checked);if(e.target.checked&&!YN.perms().includes('o'))YN.ask('o');else nPerms()});
 $('na').addEventListener('change',e=>YN.setPref('autolog',e.target.checked));
 $('ntest').addEventListener('click',()=>{YN.act('test');toast('נעל את המסך. צליל עכשיו ועוד אחד אחרי 10 שניות.')});
 function volDraw(){for(const b of $('vol').children)b.setAttribute('aria-pressed',String(+b.dataset.v===YN.num('vol',2)))}volDraw();
@@ -1092,10 +1246,10 @@ if(YN.setConfig)YN.setConfig(JSON.stringify(CONFIG));
 // ---------- updates ----------
 $('uback').hidden=$('urest').hidden=!YN.back;$('uback').addEventListener('click',e=>{if(arm(e.target,'לחזור? לחץ שוב'))YN.back()});$('urest').addEventListener('click',e=>{if(arm(e.target,'להחליף את הנתונים? לחץ שוב'))YN.restore()});
 window.onUpdate=()=>{const u=JSON.parse(YN.update()),b=$('upd');$('uver').textContent='גרסה '+u.web+' ('+u.app+')'+({checking:' · בודק…',latest:' · מעודכן',error:' · אין חיבור, נסה שוב',loading:' · מוריד…'}[u.status]||'');
- const t=u.status==='web'?'גרסה חדשה מוכנה':u.status==='apk'?'יש עדכון לאפליקציה':'';b.innerHTML=t?`<div class="upd"><span>${t}${u.notes?'<br><small>'+esc(u.notes)+'</small>':''}</span><button type="button">${u.status==='web'?'טעינה':'התקנה'}</button></div>`:'';if(t)$('uver').textContent+=' · '+t};
+ const t=u.status==='web'?'גרסה חדשה מוכנה':u.status==='apk'?'יש עדכון לאפליקציה':'';b.innerHTML=t?`<div class="upd"><span>${t}${u.notes?'<br><small>'+esc(u.notes)+'</small>':''}</span><button type="button">${u.status==='web'?'טעינה':'התקנה'}</button></div>`:'';if(t)$('uver').textContent+=' · '+t;$('val-ver').textContent=u.web+(t?' · '+t:u.status==='latest'?' · מעודכן':'');$('val-ver').classList.toggle('w',!!t);if(!YN.health)renderHc()};
 $('upd').addEventListener('click',e=>{if(e.target.closest('button'))YN.applyUpdate()});
 $('ucheck').addEventListener('click',()=>{YN.checkUpdate(true)});onUpdate();
-$('nexp').addEventListener('click',()=>YN.ask('export'));$('nimp').addEventListener('click',()=>YN.ask('import'));nPerms();
+$('nexp').addEventListener('click',()=>YN.ask('export'));$('nimp').addEventListener('click',()=>YN.ask('import'));nPerms();ftReady=true;
 // ---------- boot ----------
 $('rdate').value=TODAY;$('bdate').value=TODAY;effChips();header();renderWorkout();route();
 try{const r=JSON.parse(lsGet(RK));if(r&&Array.isArray(r.ph)&&r.ph.length&&r.ph.at(-1).end>Date.now()){RT=r;showRest()}}catch(_){}
