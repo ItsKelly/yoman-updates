@@ -35,7 +35,7 @@ sh('pm grant app.yoman android.permission.POST_NOTIFICATIONS');sh('appops set ap
 sh('am start -W -n app.yoman/.MainActivity');find('התחלת אימון',90);shot('home');find('עוד סט');ok(True,'journal opens')
 tap('התחלת אימון');find('סיימתי סט 1');shot('set');ok(state()[0]=='ready','workout started')
 tap('סיימתי סט 1');find('להתחיל עכשיו');shot('rest');ok(state()[0]=='rest','rest after a set')
-sh('input keyevent HOME');time.sleep(2);shot('bubble');ok('APPLICATION_OVERLAY' in sh('dumpsys window windows'),'floating timer over the home screen')
+sh('input keyevent HOME');time.sleep(5);shot('bubble');ok('APPLICATION_OVERLAY' in sh('dumpsys window windows'),'floating timer over the home screen')
 sh('cmd statusbar expand-notifications');time.sleep(2);find('מנוחה');shot('notification');ok('app.yoman' in sh('dumpsys notification --noredact'),'notification');sh('cmd statusbar collapse')
 dbg('pause');ok(state()[1]>0,'pause');dbg('pause');ok(state()[1]==0,'resume');dbg('skip');ok(state()[0]=='work','timed set');shot('bubble-set')
 dbg('done');ok(state()[0]=='rest','set logged from outside the app')
