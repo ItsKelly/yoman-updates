@@ -11,8 +11,15 @@ def nodes():
 def find(s,wait=40):
     end=time.time()+wait
     while True:
-        for t,b in nodes():
+        ns=nodes()
+        for t,b in ns:
             if s in t and b[2]>b[0]:return b
+        # a slow emulator may say that its own launcher is stuck, over our app: press Wait. If it is our app that is stuck, the test fails
+        stuck=[t for t,_ in ns if 'responding' in t]
+        if stuck and 'עוד סט' not in stuck[0]:
+            print('emulator dialog closed:',stuck[0])
+            for t,b in ns:
+                if t=='Wait':sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
         if time.time()>end:shot('missing');print('visible:',[t for t,_ in nodes() if t][:60]);print(adb('logcat','-d','-t','300')[-6000:]);sys.exit('NOT FOUND: '+s)
         time.sleep(1)
 def tap(s,wait=40):
