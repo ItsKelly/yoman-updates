@@ -37,6 +37,20 @@ tap('עצירת הטיימר');ok(state()[0]=='idle','stop')
 tap('איור');shot('drawing');tap('איור');tap('וידאו');time.sleep(5);top=sh('dumpsys activity activities | grep -m1 topResumedActivity');shot('video');ok('yoman' not in top and top.strip()!='','demo opens outside the app: '+top.strip()[-70:]);sh('am start -n app.yoman/.MainActivity');find('הפעלת הטיימר')
 sh('input keyevent HOME');time.sleep(1);sh('input swipe 540 1700 540 400 250');time.sleep(3);shot('launcher')
 sh('am force-stop app.yoman');sh('am start -W -n app.yoman/.MainActivity');find('הפעלת הטיימר',60);find('2/');ok(True,'data survives closing the app')
+# runs from Health Connect: allow through Android's own screen, then a run saved by "another app" enters the journal once
+def exact(s,wait=40):
+    end=time.time()+wait
+    while time.time()<end:
+        for t,b in nodes():
+            if t.strip().lower()==s.lower() and b[2]>b[0]:sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}');time.sleep(1.5);return
+        time.sleep(1)
+    find(s,0)
+for p in ('EXERCISE','DISTANCE'):sh('pm grant app.yoman android.permission.health.WRITE_'+p)
+dbg('run');ok('RUN saved' in adb('logcat','-d','-s','YT:I'),'a run was saved in Health Connect')
+tap('כל התרגילים');exact('ריצה');find('ריצות נכנסות לבד');shot('health-off');tap('חיבור');time.sleep(4);shot('health-ask');exact('Get started');time.sleep(3);shot('health-allow');exact('Allow all');exact('Allow');time.sleep(3)
+find('✓ ריצות נכנסות לבד');[sh('input swipe 540 1700 540 500 300') for _ in range(3)];time.sleep(1);find('5 ק״מ');find('30 דק׳');shot('health-on');ok(True,'the run entered the journal, without the pause')
+sh('input keyevent HOME');time.sleep(1);sh('am start -n app.yoman/.MainActivity');time.sleep(4);tap('מחיקה');tap('בטוח');sh('input keyevent HOME');time.sleep(1);sh('am start -n app.yoman/.MainActivity');time.sleep(4);find('עוד אין ריצות רשומות');shot('health-deleted');ok(True,'a deleted import stays deleted')
+sh('am force-stop app.yoman');sh('am start -W -n app.yoman/.MainActivity');find('הפעלת הטיימר',60)
 # update from a local copy of the repository, one version ahead
 srv=http.server.ThreadingHTTPServer(('0.0.0.0',8000),functools.partial(http.server.SimpleHTTPRequestHandler,directory='next'));threading.Thread(target=srv.serve_forever,daemon=True).start()
 dbg('update','--es base http://10.0.2.2:8000/');find('גרסה חדשה מוכנה');shot('update');tap('טעינה');time.sleep(4);find('בדיקת עדכון מוצלחת');ok(True,'one-tap update');find('2/');ok(True,'data survives the update');shot('updated')

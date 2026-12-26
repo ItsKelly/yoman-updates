@@ -18,6 +18,7 @@ Answer the owner in Hebrew, masculine form, in plain words: he describes what he
 ## Page map (`src/web/index.html`)
 - `LIB` exercises, `VID` YouTube ids, `ART` drawings (inlined by `build.sh` from `art/art.json`; sources in `art/art-map.txt`), `ARTN` notes under drawings, `MW`/`MUSC` weekly volume per muscle.
 - `DAYS` the four workouts (UA, LA, UB, LB), `GOALS`, `recommend()` the progression rule.
+- `Health.java` + `hImport()`: runs from Health Connect. Imported runs keep `hc` (id), `app`, `start`, `end`; `settings/health` keeps the chosen source and deleted imports.
 - `renderWorkout()` list, `focusHTML()` one exercise at a time, `iconRow()` the buttons under the sets, `nPoll()` the timer bar, `nQueue()` the order of sets sent to the native timer (`Engine.java`).
 
 ## What the owner cares about
