@@ -34,6 +34,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots
   release:
     needs: test
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env: {KEY: '${{ secrets.YOMAN_KEY }}', PASS: '${{ secrets.YOMAN_PASS }}'}
     steps:

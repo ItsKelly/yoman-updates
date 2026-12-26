@@ -49,4 +49,25 @@ with sync_playwright() as p:
     g.evaluate("__u={web:2,app:2,status:'web'};onUpdate()");print('banner',g.inner_text('#upd').replace('\n',' '));g.click('#upd button');print(g.evaluate('__ap'));shot('s7')
     g.click('a[href="#me"]');g.wait_for_timeout(200);g.locator('#vol').scroll_into_view_if_needed();g.click('#vol [data-v="3"]');shot('s8')
     for t in ['run','progress','plan']:g.click(f'a[href="#{t}"]')
+    # an older app has no Health Connect bridge: nothing shows. Then the bridge appears.
+    g.click('a[href="#run"]');hid=g.locator('#hc').is_hidden()
+    R=lambda:g.evaluate("Object.fromEntries(Object.entries(JSON.parse(YNative.all())).filter(([k])=>k.startsWith('runs/')))")
+    def ck(n,v):
+        print('health',n,v)
+        if not v:er.append('health '+n)
+    ck('hidden in older apps',hid)
+    g.evaluate('''()=>{window.__h='off';YNative.health=()=>__h;YNative.healthRead=k=>{window.__k=JSON.parse(k);setTimeout(()=>onHealth({runs:__runs.map(r=>({...r,m:__k.includes(r.id)?undefined:r.m}))}),0)};
+     const d=n=>{const x=new Date(Date.now()-n*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};window.__r=(id,app,n,min,m,o=0)=>{const start=Date.now()-n*864e5-72e5+o;return{id,app,start,end:start+min*6e4,date:d(n),min,m}};
+     window.__runs=[__r('a','com.strava',0,31.04,5204),__r('b','com.strava',2,40,7000),__r('c','com.strava',3,1,100)];onShow()}''')
+    ck('offers to connect',g.locator('#hc').is_visible());shot('h1');g.click('#hc [data-hc=health]');ck('asks Android',g.evaluate('__ask')=='health')
+    g.evaluate("date=>db.doc('runs/hand').set({date,type:'run',min:41,km:null,eff:3,note:'חם',ts:1})",g.evaluate("__runs[1].date"))
+    g.evaluate("__h='on';onShow()");g.wait_for_timeout(300);r=R();print(g.inner_text('#toast'),'|',g.inner_text('#hc'));shot('h2')
+    ck('one new, one joined to the manual entry, the tiny one ignored',sorted(r)==['runs/hand','runs/hc_a'] and r['runs/hand']['eff']==3 and r['runs/hand']['min']==41 and r['runs/hand']['km']==7 and r['runs/hc_a']['km']==5.2 and r['runs/hc_a']['min']==31)
+    g.click('[data-reff="4"]');g.evaluate('onShow()');g.wait_for_timeout(200);ck('effort kept, no duplicates',R()['runs/hc_a']['eff']==4 and len(R())==2 and 'הרגישה קשה' in g.inner_text('#runrec'))
+    g.evaluate("__runs.push(__r('d','com.sec.android.app.shealth',0,32,5100,30000),__r('e','com.sec.android.app.shealth',5,20,3000));onShow()");g.wait_for_timeout(200);shot('h3')
+    ck('two apps: waits for a choice',len(R())==2 and g.locator('#hc [data-src]').count()==2);g.click('#hc [data-src="com.sec.android.app.shealth"]');g.wait_for_timeout(200)
+    ck('same run from another app is not doubled',sorted(R())==['runs/hand','runs/hc_a','runs/hc_e'])
+    g.click('[data-del="runs/hc_e"]');g.click('[data-del="runs/hc_e"]');g.wait_for_timeout(200);g.evaluate('onShow()');g.wait_for_timeout(200);ck('deleted stays deleted','runs/hc_e' not in R() and len(R())==2)
+    g.evaluate("__runs.push(__r('f','com.sec.android.app.shealth',1,25,4000));onShow()");g.wait_for_timeout(200);g.fill('#rdate',g.evaluate("__runs.at(-1).date"));g.fill('#rmin','25');g.fill('#rkm','4');g.click('#reff [data-v="2"]');g.click('#rsave');g.wait_for_timeout(200)
+    ck('typing an imported run adds the effort to it',len(R())==3 and R()['runs/hc_f']['eff']==2);g.evaluate("onHealth({error:true})");ck('read error is said','לא הצלחתי' in g.inner_text('#hc'))
     print('errors',er,'external',bad,g.evaluate('document.documentElement.scrollWidth'))

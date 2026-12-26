@@ -8,12 +8,15 @@ public final class MainActivity extends Activity{
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){Uri u=r.getUrl();if(!"yoman.local".equals(u.getHost()))return null;String p=u.getPath().substring(1);try{if(p.equals("index.html"))return new WebResourceResponse("text/html","utf-8",Updater.page(getApplicationContext()));return new WebResourceResponse(p.endsWith(".html")?"text/html":"font/woff2",p.endsWith(".html")?"utf-8":null,getAssets().open(p));}catch(IOException e){return new WebResourceResponse("text/plain","utf-8",404,"Not found",null,new ByteArrayInputStream(new byte[0]));}}
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){Uri u=r.getUrl();if("yoman.local".equals(u.getHost()))return false;if("https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(ActivityNotFoundException e){}return true;}});
   Updater.starting(this);w.loadUrl(HOME);
-  if(checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=0)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);}
+  if(checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=0)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);why(getIntent());}
+ /** Android's own "why does this app read your health data" link opens the app here */
+ private void why(Intent i){if("android.intent.action.VIEW_PERMISSION_USAGE".equals(i.getAction()))new android.app.AlertDialog.Builder(this).setTitle("למה עוד סט קורא ריצות").setMessage("עוד סט קורא רק ריצות ומרחק מ-Health Connect, כדי להכניס אותן ליומן ולחשב את הריצה הבאה. הוא לא כותב לשם, והנתונים נשארים בטלפון.").setPositiveButton("הבנתי",null).show();}
  static void changed(){if(me!=null)me.runOnUiThread(()->{if(me!=null)me.w.evaluateJavascript("window.onNative&&onNative()",null);});}
  static void js(String s){if(me!=null)me.runOnUiThread(()->{if(me!=null)me.w.evaluateJavascript(s,null);});}
- @Override protected void onNewIntent(Intent i){super.onNewIntent(i);if(i.hasExtra(android.content.pm.PackageInstaller.EXTRA_STATUS)){int s=i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,1);if(s==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)startActivity(i.getParcelableExtra(Intent.EXTRA_INTENT,Intent.class));else if(s!=0)say("העדכון לא הותקן. ייתכן שהחוסם האוטומטי של סמסונג פעיל.");}}
+ @Override protected void onNewIntent(Intent i){super.onNewIntent(i);why(i);if(i.hasExtra(android.content.pm.PackageInstaller.EXTRA_STATUS)){int s=i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,1);if(s==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)startActivity(i.getParcelableExtra(Intent.EXTRA_INTENT,Intent.class));else if(s!=0)say("העדכון לא הותקן. ייתכן שהחוסם האוטומטי של סמסונג פעיל.");}}
  private void bubble(){if(TimerService.live!=null)TimerService.live.refresh();}
  @Override protected void onStart(){super.onStart();visible=true;bubble();changed();Updater.check(this,false);}
+ @Override protected void onResume(){super.onResume();js("window.onShow&&onShow()");}
  @Override protected void onStop(){visible=false;bubble();super.onStop();}
  @Override protected void onDestroy(){if(me==this)me=null;w.destroy();super.onDestroy();}
  @Override public void onBackPressed(){w.evaluateJavascript("window.nativeBack?nativeBack():false",r->{if(!"true".equals(r))moveTaskToBack(true);});}
@@ -42,11 +45,15 @@ public final class MainActivity extends Activity{
   @JavascriptInterface public void restore(){runOnUiThread(()->{int n=Updater.restore(MainActivity.this);say(n<0?"אין עדיין גיבוי אוטומטי.":"שוחזרו "+n+" רשומות מהגיבוי האוטומטי.");if(n>0)w.reload();});}
   @JavascriptInterface public void booted(){Updater.booted(c);}
   @JavascriptInterface public String perms(){return (Settings.canDrawOverlays(c)?"o":"")+(getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())?"b":"")+(checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==0?"n":"");}
+  @JavascriptInterface public String health(){return Health.state(c);}
+  @JavascriptInterface public void healthRead(String known){Health.read(c,known);}
   @JavascriptInterface public void ask(String k){runOnUiThread(()->{Uri u=Uri.parse("package:"+getPackageName());try{switch(k){
     case"o":startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,u));break;
     case"b":startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,u));break;
     case"n":startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));break;
+    case"health":if(Health.state(c).equals("off"))requestPermissions(Health.PERMS,2);break;
+    case"healthset":startActivity(new Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME,getPackageName()));break;
     case"export":startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"od-set-backup.json"),10);break;
-    case"import":startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),11);break;}}catch(ActivityNotFoundException x){say("הטלפון לא פתח את המסך הזה.");}});}
+    case"import":startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),11);break;}}catch(ActivityNotFoundException|SecurityException x){say("הטלפון לא פתח את המסך הזה.");}});}
  }
 }

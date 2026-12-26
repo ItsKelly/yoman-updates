@@ -8,7 +8,7 @@ P
 rm -rf out; mkdir -p out/assets out/gen; cp -r web/. out/assets/; [ -n "$PAGE" ] && cp "$PAGE" out/assets/index.html
 python3 -c "p='out/assets/index.html';s=open(p,encoding='utf-8').read();assert s.count('/*ART*/{}')==1;open(p,'w',encoding='utf-8').write(s.replace('/*ART*/{}',open('art/art.json').read()))"
 M=AndroidManifest.xml; X=java
-if [ -n "$TEST" ]; then sed 's#<application #<application android:usesCleartextTraffic="true" #;s#</application>#<receiver android:name=".Dbg" android:exported="true"/></application>#' $M > out/M.xml; M=out/M.xml; X="java testjava"; fi
+if [ -n "$TEST" ]; then sed 's#<application #<application android:usesCleartextTraffic="true" #;s#<queries>#<uses-permission android:name="android.permission.health.WRITE_EXERCISE"/><uses-permission android:name="android.permission.health.WRITE_DISTANCE"/><queries>#;s#</application>#<receiver android:name=".Dbg" android:exported="true"/></application>#' $M > out/M.xml; M=out/M.xml; X="java testjava"; fi
 $BT/aapt2 compile --dir res -o out/res.zip
 $BT/aapt2 link -I $J --manifest $M -A out/assets --java out/gen -o out/u.apk out/res.zip --min-sdk-version 33 --target-sdk-version 34
 javac -nowarn --release 17 -cp $J -d out/cls $(find $X out/gen -name '*.java') 2>&1 | { grep -vE 'Picked up|^Note' || true; }

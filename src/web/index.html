@@ -231,6 +231,7 @@ th{color:var(--mute);font-weight:600}
 </section>
 <section id="v-run" hidden>
  <div class="card" id="runrec"></div>
+ <div class="card" id="hc" hidden></div>
  <div class="card">
   <h3>רישום ריצה או שחייה</h3>
   <div class="row2" style="margin-top:8px">
@@ -910,15 +911,49 @@ function renderRun(){const r=runRec();
 ${r.why.map(w=>`<p>${esc(w)}</p>`).join('')}
 <p class="note">ב-7 הימים האחרונים: ${r.wkCount} אימוני אירובי. היעד למטרה הנוכחית: ${esc(r.target)} בשבוע. שחייה קלה יכולה להחליף ריצה. עדיף לא לרוץ ביום שלפני אימון רגליים, ואם זה באותו יום, לרוץ אחרי ההרמות או בהפרש של כמה שעות.</p>`;
  const L=runList().slice(0,20);
- $('rlist').innerHTML=L.length?L.map(x=>`<div class="it"><div class="t"><span>${heD(x.date)} · ${x.type==='swim'?'שחייה':x.type==='other'?'אירובי':'ריצה'}</span><span>${x.min?esc(x.min)+' דק׳':''}${x.km?' · '+esc(x.km)+' ק״מ':''}${x.type==='run'&&x.km>0&&x.min>0?' · '+paceTxt(x.min*60/x.km):''}</span></div><div class="d">${x.eff?'קושי '+esc(x.eff)+'/5':''}${x.note?' · '+esc(x.note):''} <button type="button" class="dang" data-del="runs/${esc(x.id)}">מחיקה</button></div></div>`).join(''):'<p class="note">עוד אין ריצות רשומות.</p>'}
+ $('rlist').innerHTML=L.length?L.map(x=>`<div class="it"><div class="t"><span>${heD(x.date)} · ${x.type==='swim'?'שחייה':x.type==='other'?'אירובי':'ריצה'}</span><span>${x.min?esc(x.min)+' דק׳':''}${x.km?' · '+esc(x.km)+' ק״מ':''}${x.type==='run'&&x.km>0&&x.min>0?' · '+paceTxt(x.min*60/x.km):''}</span></div><div class="d">${x.eff?'קושי '+esc(x.eff)+'/5':''}${x.note?' · '+esc(x.note):''} ${x.app?' · '+esc(appN(x.app)):''} <button type="button" class="dang" data-del="runs/${esc(x.id)}">מחיקה</button></div>${x.app&&!x.eff&&daysAgo(x.date)<=7?`<div class="chips" role="group" aria-label="כמה קשה היה?"><span class="note">כמה קשה היה?</span>${[1,2,3,4,5].map(v=>`<button type="button" data-reff="${v}" data-id="${esc(x.id)}">${v}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="note">עוד אין ריצות רשומות.</p>'}
 let eff=null;
 function effChips(){$('reff').innerHTML=[1,2,3,4,5].map(v=>`<button type="button" data-v="${v}" aria-pressed="${eff===v}">${v}</button>`).join('')}
 $('reff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;eff=eff===v?null:v;effChips()});
 $('rsave').addEventListener('click',async()=>{const d={date:$('rdate').value||TODAY,type:$('rtype').value,min:num($('rmin').value),km:num($('rkm').value),eff,note:$('rnote').value.trim().slice(0,300),ts:Date.now()};
  if(!d.min&&!d.km){$('rmsg').textContent='חסרים דקות או ק״מ.';return}if(!db){$('rmsg').textContent='השמירה עוד לא מחוברת.';return}
- const before=runRec();try{await db.collection('runs').doc(d.date+'_'+d.type+'_'+Date.now().toString(36)).set(d);$('rmsg').textContent='נשמר ✓';$('rmin').value=$('rkm').value=$('rnote').value='';eff=null;effChips();
+ const twin=d.type==='run'&&Object.entries(RUNS).find(([,r])=>r.hc&&!r.eff&&!r.note&&sameRun(r,d));if(twin)Object.assign(d,{...twin[1],eff:d.eff,note:d.note,savedAt:Date.now()});
+ const before=runRec();try{await db.collection('runs').doc(twin?twin[0]:d.date+'_'+d.type+'_'+Date.now().toString(36)).set(d);$('rmsg').textContent=twin?'הריצה כבר יובאה, אז הקושי וההערה נוספו אליה ✓':'נשמר ✓';$('rmin').value=$('rkm').value=$('rnote').value='';eff=null;effChips();
   let a='';if(d.type==='run'&&d.km>0&&d.min>0){const p=d.min*60/d.km;a=`קצב ממוצע ${paceTxt(p)}.`;if(before.pace){a+=p<before.pace-20?' מהר מהקצב הקל שתכננו. בפעם הבאה כדאי להאט, כדי שהריצה לא תפגע באימוני הרגליים.':p>before.pace+30?' לאט מהיעד, וזה בסדר אם התחושה הייתה קלה.':' בדיוק בטווח הקל.'}}
   if(d.eff>=4)a+=' הרגיש קשה, אז הריצה הבאה תהיה באותו זמן ולאט יותר.';$('ranal').innerHTML=a?`<p class="nx" style="margin-top:8px">${esc(a)}</p>`:''}catch(e){$('rmsg').textContent='לא נשמר. נסה שוב.'}});
+
+// ---------- runs from other apps, through Android's Health Connect (Health.java) ----------
+// An imported run keeps hc (its id there), app, start and end. settings/health: src = the chosen app, skip = imported runs the owner deleted.
+const APPN={'com.strava':'Strava','com.nike.plusgps':'Nike Run Club','com.sec.android.app.shealth':'Samsung Health','com.garmin.android.apps.connectmobile':'Garmin','com.google.android.apps.fitness':'Google Fit'},appN=p=>APPN[p]||p;
+let HS={},HL=null,hErr=false;
+const near=(a,b,share,least)=>Math.abs(a-b)<=Math.max(least,share*Math.max(a,b));
+const sameRun=(a,b)=>a.date===b.date&&(a.type||'run')==='run'&&(b.type||'run')==='run'&&(a.km>0&&b.km>0?near(a.km,b.km,.2,.5):a.min>0&&b.min>0&&near(a.min,b.min,.25,4));
+const cross=(a,b)=>a.start<b.end&&b.start<a.end;
+const hApps=()=>[...new Set((HL||[]).map(x=>x.app))],hSrc=()=>HS.src||(hApps().length===1?hApps()[0]:null);
+function hRead(){if(YN.health&&YN.health()==='on'&&db)YN.healthRead(JSON.stringify([...Object.values(RUNS).filter(r=>r.hc&&r.km>0).map(r=>r.hc),...(HS.skip||[]).map(x=>x.hc)]));renderHc()}
+window.onShow=hRead;
+window.onHealth=o=>{hErr=!!o.error;if(!hErr){HL=o.runs;hImport()}renderHc()};
+async function hImport(){const src=hSrc();if(!db||!src)return;const fresh=[];
+ for(const x of HL.filter(x=>x.app===src&&x.min>=3)){const km=x.m>0?Math.round(x.m/10)/100:null,min=Math.round(x.min*10)/10,link={hc:x.id,app:x.app,start:x.start,end:x.end,savedAt:Date.now()},E=Object.entries(RUNS);
+  if((HS.skip||[]).some(s=>s.hc===x.id||cross(s,x)))continue;
+  const old=E.find(([,r])=>r.hc===x.id);if(old){if(!old[1].km&&km)await db.doc('runs/'+old[0]).set({...old[1],km,savedAt:Date.now()});continue}
+  if(E.some(([,r])=>r.hc&&cross(r,x)))continue;
+  const hand=E.find(([,r])=>!r.hc&&sameRun(r,{date:x.date,min,km}));
+  if(hand){await db.doc('runs/'+hand[0]).set({...hand[1],min:hand[1].min||min,km:hand[1].km||km,...link});continue}
+  await db.doc('runs/hc_'+x.id).set({date:x.date,type:'run',min,km,eff:null,note:'',ts:x.start,...link});fresh.push({min,km})}
+ if(fresh.length)toast(fresh.length>1?`נכנסו ${fresh.length} ריצות מ-${appN(src)}`:`נכנסה ריצה מ-${appN(src)}: ${fresh[0].km?fresh[0].km+' ק״מ · ':''}${fresh[0].min} דק׳`)}
+/** a deleted import must not come back at the next read */
+async function hSkip(id){const r=RUNS[id];if(r&&r.hc)await db.doc('settings/health').set({...HS,skip:[...(HS.skip||[]).filter(x=>Date.now()-x.start<60*864e5),{hc:r.hc,start:r.start,end:r.end}],savedAt:Date.now()})}
+function renderHc(){const st=YN.health?YN.health():'none',a=hApps(),src=hSrc();$('hc').hidden=st==='none';if(st==='none')return;
+ $('hc').innerHTML=st==='off'?`<h3>ריצות נכנסות לבד</h3><p class="note">ריצות מ-Strava, מ-Samsung Health או מכל אפליקציה שכותבת ל-Health Connect ייכנסו ליומן בלי הקלדה. מאשרים פעם אחת "פעילות גופנית" ו"מרחק".</p><div class="btns"><button type="button" data-hc="health">חיבור</button>${YN.pref('hcasked')?'<button type="button" class="q" data-hc="healthset">לא נפתח? להגדרות</button>':''}</div>`
+ :hErr?'<p class="note">לא הצלחתי לקרוא מ-Health Connect. אנסה שוב בפתיחה הבאה.</p>'
+ :!HL?'<p class="note">קורא ריצות מ-Health Connect…</p>'
+ :!a.length&&!src?'<p class="note">מחובר ל-Health Connect, ועוד אין שם ריצות מהחודש האחרון. צריך להפעיל את השיתוף ל-Health Connect גם באפליקציית הריצה.</p>'
+ :a.some(x=>x!==src)?`<p class="note">${src?'ריצות נכנסות לבד מ:':'יש ריצות מכמה אפליקציות. מאיזו לקחת?'}</p><div class="chips" role="group" aria-label="מקור הריצות">${[...new Set([...a,...(src?[src]:[])])].map(x=>`<button type="button" data-src="${esc(x)}" aria-pressed="${x===src}">${esc(appN(x))}</button>`).join('')}</div>`
+ :`<p class="note">✓ ריצות נכנסות לבד מ-${esc(appN(src))}</p>`}
+$('hc').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.hc){YN.setPref('hcasked',true);YN.ask(b.dataset.hc);return}
+ if(b.dataset.src&&db){await db.doc('settings/health').set({...HS,src:b.dataset.src,savedAt:Date.now()});await hImport();renderHc()}});
+$('rlist').addEventListener('click',async e=>{const b=e.target.closest('[data-reff]'),r=b&&RUNS[b.dataset.id];if(r&&db)await db.doc('runs/'+b.dataset.id).set({...r,eff:+b.dataset.reff,savedAt:Date.now()})});
 
 // ---------- me ----------
 function renderMe(){const g=goal();
@@ -940,7 +975,7 @@ $('r5k').addEventListener('change',e=>{const v=e.target.value.trim();let sec=nul
 $('newblock').addEventListener('click',e=>{if(!setLoaded)return;if(!arm(e.target,'להתחיל בלוק חדש? לחץ שוב'))return;S={...S,blockStart:TODAY};saveSettings();header();renderMe();if(cur&&!anyDone(cur)){cur=fresh(cur.day);renderWorkout()}toast('בלוק חדש מתחיל. שבוע 1 הוא שבוע כיול.')});
 $('swaps').addEventListener('click',e=>{const b=e.target.closest('[data-unswap]');if(!b)return;const sw={...swaps()};delete sw[b.dataset.unswap];S={...S,swaps:sw};saveSettings();renderMe();if(cur&&!anyDone(cur)){cur=fresh(cur.day);renderWorkout()}});
 $('bsave').addEventListener('click',async()=>{const date=$('bdate').value||TODAY;if(await saveBody(date,num($('bkg').value),num($('bfat').value),num($('bwaist').value),$('bmsg'))){$('bkg').value=$('bfat').value=$('bwaist').value='';renderMe();renderWQ()}});
-document.addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(!d||!db)return;if(!arm(d))return;d.disabled=true;try{await db.doc(d.dataset.del).delete();if(d.dataset.del.startsWith('sessions/'))unstash(d.dataset.del.slice(9))}catch(_){d.disabled=false;d.textContent='לא נמחק'}});
+document.addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(!d||!db)return;if(!arm(d))return;d.disabled=true;try{if(d.dataset.del.startsWith('runs/'))await hSkip(d.dataset.del.slice(5));await db.doc(d.dataset.del).delete();if(d.dataset.del.startsWith('sessions/'))unstash(d.dataset.del.slice(9))}catch(_){d.disabled=false;d.textContent='לא נמחק'}});
 
 // ---------- body weight ----------
 const BODYRATE={muscle:[.5,1],cut:[-4,-2],strength:[0,1],maintain:[-.5,.5]};// % of body weight per month
@@ -1073,6 +1108,7 @@ const loadT=setTimeout(()=>{if(!sesLoaded)sst('הנתונים השמורים ע�
   if(first&&sesLoaded)sendPending();
   header();if(view==='progress')renderProgress();if(view==='run')renderRun();if(view==='me')renderMe()});
  watch('runs',m=>{RUNS=m;if(view==='run')renderRun();if(view==='progress')renderProgress()});
+ db.doc('settings/health').onSnapshot(s=>{HS=s.exists?s.data():{}},()=>{});hRead();
  watch('body',m=>{BODY=m;renderWQ();if(view==='me')renderMe();if(view==='progress')renderProgress()});
  watch('coach',m=>{COACH=Object.values(m).filter(c=>c&&c.date).sort((a,b)=>String(b.date).localeCompare(String(a.date)));coach()});
 });
