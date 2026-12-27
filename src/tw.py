@@ -98,4 +98,21 @@ with sync_playwright() as p:
         if k=='latraise':ui('first time is said','עוד לא רשמת' in L(k))
         n=g.locator('[data-a=fgo][aria-label="התרגיל הבא"]')
         if n.is_enabled():n.click()
+    # version 11: warm-up, a set nobody logged, superset or apart, time off, the easy week, correcting a workout
+    def opn(docs):
+        c=b.new_context(viewport=dict(width=384,height=800));g=c.new_page();g.on('pageerror',lambda e:er.append(str(e)));c.route('**/*',rt)
+        c.add_init_script(MOCK.replace(json.dumps(json.dumps(seed)),json.dumps(json.dumps({'settings/main':{},**{'sessions/'+x['id']:x for x in docs}}))));g.goto('https://yoman.local/index.html');g.wait_for_timeout(500);return g
+    ua=lambda n,wk,w,r:{**old(n,{k:dict(ex=k,sets=s2(*[(v,r)]*3)) for k,v in (('bench',w),('ohtri',20),('inccurl',12))}),'week':wk}
+    P=lambda:g.wait_for_timeout(200);N=lambda:g.evaluate("(()=>{const s=JSON.parse(YNative.state()),i=s.items[0]||{};return [s.phase,i.k,i.j,i.work,Math.round((s.end-Date.now())/1000)]})()")
+    g=opn([ua(5,2,60,8)]);g.click('.chips [data-d=UA]');g.click('#prim');P();a=g.inner_text('.wu');shot('v1');ui('warm-up with plates',all(x in a for x in ('32.5 × 8','45 × 5','52.5 × 2','15+1.25')) and (lambda z:z[2]<=z[3])(sc()))
+    g.click('#prim');P();g.evaluate("YNative.act('skip')");P();ui('the time for a set follows its reps',N()[3]==35 and g.locator('.wu').is_hidden())
+    g.evaluate('YNative.__exp()');P();shot('v2');ui('an unlogged set is shown, the next one is current',g.locator('#missb').is_visible() and g.get_attribute('.set.now','data-i')=='2')
+    g.click('.set[data-i="1"] [data-a=done]');P();ui('logging it late keeps the clock',N()[:3]==['rest','bench',2] and g.locator('#missb').is_hidden())
+    g.evaluate("fK='ohtri';renderWorkout()");g.click('.set.now [data-a=done]');P();x=N();g.click('[data-a=ss]');P();y=N();shot('v3');ui('superset, then apart with a full rest',x[1]=='inccurl' and x[4]<=10 and y[1:3]==['ohtri',1] and y[4]>60)
+    g.reload();g.wait_for_timeout(400);ui('apart is kept',g.evaluate("curX().every(x=>!x.ss)"));g.evaluate("fK='ohtri';renderWorkout()");g.click('[data-a=ss]');P();ui('and joined again',N()[1]=='inccurl')
+    g=opn([ua(60,2,60,8)]);g.click('.chips [data-d=UA]');g.click('.ex[data-k=bench]>summary');ui('lighter after a long break','אחרי 60 ימי הפסקה' in g.inner_text('.ex[data-k=bench] .last') and g.evaluate("cur.ex.bench.sets[0].w")==47.5)
+    g=opn([ua(20,4,600,8),ua(9,5,60,8),ua(3,6,60,6)]);g.click('a[href="#progress"]');g.click('#hist [data-open]');ui('the easy week is not a decline','▼' not in g.inner_text('#popen'))
+    g.click('#hist [data-open]:nth-of-type(3)');g.click('[data-a=fix]');shot('v4')
+    for i in range(3):g.locator('.fr[data-k=bench] [data-f=w]').nth(i).fill('60')
+    g.click('[data-a=fixsave]');P();ui('a corrected workout changes the best',g.evaluate("Math.max(...histOf('bench').flatMap(h=>h.sets.map(x=>x.w)))")==60 and '600' not in g.evaluate('YNative.all()'))
     print('errors',er,'external',bad,g.evaluate('document.documentElement.scrollWidth'))

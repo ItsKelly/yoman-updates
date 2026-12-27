@@ -35,7 +35,21 @@ sh('pm grant app.yoman android.permission.POST_NOTIFICATIONS');sh('appops set ap
 sh('am start -W -n app.yoman/.MainActivity');find('התחלת אימון',90);shot('home');find('עוד סט');ok(True,'journal opens')
 tap('התחלת אימון');find('סיימתי סט 1');shot('set');ok(state()[0]=='ready','workout started')
 tap('סיימתי סט 1');find('להתחיל עכשיו');shot('rest');ok(state()[0]=='rest','rest after a set')
-sh('input keyevent HOME');time.sleep(5);shot('bubble');ok('APPLICATION_OVERLAY' in sh('dumpsys window windows'),'floating timer over the home screen')
+# our own floating window, not just any window of that type: the system keeps some of its own
+over=lambda:any('package=app.yoman' in w and 'SYSTEM_ALERT_WINDOW' in w and 'mHasSurface=true' in w for w in re.split(r'\n  Window #',sh('dumpsys window windows')))
+ok(not over(),'no floating timer inside the app')
+def leave(how,cmd,stay=6):
+    # seconds from leaving the app until the floating timer is on the screen, and whether it is still there later
+    t=time.time();sh(cmd)
+    while not over() and time.time()-t<20:time.sleep(.1)
+    d=time.time()-t;time.sleep(stay);print(f'left by {how}: floating timer after {d:.1f}s, still there: {over()}');return d
+back=lambda:(sh('am start -W -n app.yoman/.MainActivity'),time.sleep(2))
+for how,cmd in (('home','input keyevent HOME'),('back','input keyevent BACK'),('another app','am start -a android.settings.SETTINGS')):d=leave(how,cmd,1);ok(d<4 and over(),'floating timer soon after leaving by '+how);sh('input keyevent HOME');back();ok(not over(),'and gone inside the app')
+# switching through the recent apps screen: what counts is the app the owner lands in
+sh('input keyevent APP_SWITCH');time.sleep(3);shot('recents');print('on the recent apps screen: floating timer',over(),'|',sh('dumpsys activity activities | grep -m1 topResumedActivity').strip()[-90:]);print([w[:60] for w in re.split(r'\n  Window #',sh('dumpsys window windows')) if 'package=app.yoman' in w],[l for w in re.split(r'\n  Window #',sh('dumpsys window windows')) if 'package=app.yoman' in w and 'SYSTEM_ALERT' in w for l in w.splitlines() if 'orceHide' in l or 'mHasSurface' in l or 'Hidden' in l])
+d=leave('recent apps, then another app','am start -a android.settings.SETTINGS',1);ok(d<4 and over(),'floating timer after going through the recent apps');sh('input keyevent HOME');back()
+adb('root');time.sleep(4);sh('input keyevent HOME');time.sleep(3);sh('kill -9 $(pidof app.yoman)');time.sleep(8);print('killed in the background: floating timer back:',over());back();d=leave('home after a kill','input keyevent HOME',1);ok(d<4 and over(),'floating timer after the phone killed the app');back()
+sh('input keyevent HOME');time.sleep(5);shot('bubble');ok(over(),'floating timer over the home screen')
 sh('cmd statusbar expand-notifications');time.sleep(2);find('מנוחה');shot('notification');ok('app.yoman' in sh('dumpsys notification --noredact'),'notification');sh('cmd statusbar collapse')
 dbg('pause');ok(state()[1]>0,'pause');dbg('pause');ok(state()[1]==0,'resume');dbg('skip');ok(state()[0]=='work','timed set');shot('bubble-set')
 dbg('done');ok(state()[0]=='rest','set logged from outside the app')
