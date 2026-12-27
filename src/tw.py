@@ -80,4 +80,22 @@ with sync_playwright() as p:
     g.locator('#rlist .it',has=g.locator('[data-del="runs/hc_e"]')).locator('summary').click();g.click('[data-del="runs/hc_e"]');g.click('[data-del="runs/hc_e"]');g.wait_for_timeout(200);g.evaluate('onShow()');g.wait_for_timeout(200);ck('deleted stays deleted','runs/hc_e' not in R() and len(R())==2)
     g.evaluate("__runs.push(__r('f','com.sec.android.app.shealth',1,25,4000));onShow()");g.wait_for_timeout(200);g.evaluate("document.getElementById('rform').open=true");g.fill('#rdate',g.evaluate("__runs.at(-1).date"));g.fill('#rmin','25');g.fill('#rkm','4');g.click('#reff [data-v="2"]');g.click('#rsave');g.wait_for_timeout(200)
     ck('typing an imported run adds the effort to it',len(R())==3 and R()['runs/hc_f']['eff']==2);g.evaluate("onHealth({error:true})");ck('read error is said','לא הצלחתי' in g.inner_text('#hc'))
+    # last time and personal best, shown before the first set
+    D=lambda n:(datetime.date.today()-datetime.timedelta(n)).isoformat()
+    def old(n,ex):return dict(id=D(n)+'_UA',date=D(n),day='UA',week=2,block=1,goal='muscle',note='',done=True,startedAt=1,ex=ex)
+    s2=lambda *a:[dict(w=w,r=r,rir=3,done=True) for w,r in a]
+    past=[old(14,dict(bench=dict(ex='bench',sets=s2((70,5),(60,8))),csrow=dict(ex='csrow',sets=s2((20,9))))),old(7,dict(bench=dict(ex='bench',sets=s2((60,8),(60,8),(60,7))),incdb=dict(ex='incdb',sets=s2((22.5,30),(22.5,30),(22.5,30)))))]
+    c=b.new_context(viewport=dict(width=384,height=800));g=c.new_page();g.on('pageerror',lambda e:er.append(str(e)));c.route('**/*',rt)
+    c.add_init_script(MOCK.replace(json.dumps(json.dumps(seed)),json.dumps(json.dumps({'settings/main':{},**{'sessions/'+x['id']:x for x in past}}))))
+    g.goto('https://yoman.local/index.html');g.wait_for_timeout(600);g.click('.chips [data-d=UA]')
+    L=lambda k:g.inner_text(f'.ex[data-k={k}] .last').replace('\n',' ')
+    g.click('.ex[data-k=bench]>summary');a=L('bench');print(a);shot('l1');ui('last time and best, before the workout starts','60 ק״ג × 8, 8, 7' in a and '70 ק״ג × 5' in a)
+    g.click('#prim');g.wait_for_timeout(300);shot('l2');ui('the same on the exercise screen',L('bench')==a and g.locator('.fx .last').bounding_box()['y']<g.locator('.set.now').bounding_box()['y'] and (lambda z:z[2]<=z[3])(sc()))
+    for _ in range(7):
+        k=g.get_attribute('.fx','data-k')
+        if k=='incdb':print(L(k));shot('l3');ui('says when the weight goes up','היום עולים' in L(k))
+        if k=='csrow':ui('the last time may be older than the last workout','20 ק״ג × 9' in L(k))
+        if k=='latraise':ui('first time is said','עוד לא רשמת' in L(k))
+        n=g.locator('[data-a=fgo][aria-label="התרגיל הבא"]')
+        if n.is_enabled():n.click()
     print('errors',er,'external',bad,g.evaluate('document.documentElement.scrollWidth'))
