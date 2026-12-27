@@ -43,12 +43,13 @@ def leave(how,cmd,stay=6):
     t=time.time();sh(cmd)
     while not over() and time.time()-t<20:time.sleep(.1)
     d=time.time()-t;time.sleep(stay);print(f'left by {how}: floating timer after {d:.1f}s, still there: {over()}');return d
-back=lambda:(sh('am start -W -n app.yoman/.MainActivity'),time.sleep(2))
+# without -W: when the emulator's own launcher is stuck that call never returns. find() closes the launcher's dialog, and fails if our app is the one stuck
+back=lambda:(sh('am start -n app.yoman/.MainActivity'),find('כל התרגילים'),time.sleep(1))
 for how,cmd in (('home','input keyevent HOME'),('back','input keyevent BACK'),('another app','am start -a android.settings.SETTINGS')):d=leave(how,cmd,1);ok(d<6 and over(),'floating timer soon after leaving by '+how);sh('input keyevent HOME');back();ok(not over(),'and gone inside the app')
 # switching through the recent apps screen: what counts is the app the owner lands in
 sh('input keyevent APP_SWITCH');time.sleep(3);shot('recents');print('on the recent apps screen: floating timer',over(),'|',sh('dumpsys activity activities | grep -m1 topResumedActivity').strip()[-90:]);print([w[:60] for w in re.split(r'\n  Window #',sh('dumpsys window windows')) if 'package=app.yoman' in w],[l for w in re.split(r'\n  Window #',sh('dumpsys window windows')) if 'package=app.yoman' in w and 'SYSTEM_ALERT' in w for l in w.splitlines() if 'orceHide' in l or 'mHasSurface' in l or 'Hidden' in l])
 d=leave('recent apps, then another app','am start -a android.settings.SETTINGS',1);ok(d<6 and over(),'floating timer after going through the recent apps');sh('input keyevent HOME');back()
-adb('root');time.sleep(4);sh('input keyevent HOME');time.sleep(3);sh('kill -9 $(pidof app.yoman)');time.sleep(8);print('killed in the background: floating timer back:',over());back();find('כל התרגילים');d=leave('home after a kill','input keyevent HOME',1);ok(d<6 and over(),'floating timer after the phone killed the app');back()
+adb('root');time.sleep(4);sh('input keyevent HOME');time.sleep(3);sh('kill -9 $(pidof app.yoman)');time.sleep(8);print('killed in the background: floating timer back:',over());back();d=leave('home after a kill','input keyevent HOME',1);ok(d<6 and over(),'floating timer after the phone killed the app');back()
 sh('input keyevent HOME');time.sleep(5);shot('bubble');ok(over(),'floating timer over the home screen')
 sh('cmd statusbar expand-notifications');time.sleep(2);find('מנוחה');shot('notification');ok('app.yoman' in sh('dumpsys notification --noredact'),'notification');sh('cmd statusbar collapse')
 dbg('pause');ok(state()[1]>0,'pause');dbg('pause');ok(state()[1]==0,'resume');dbg('skip');ok(state()[0]=='work','timed set');shot('bubble-set')
