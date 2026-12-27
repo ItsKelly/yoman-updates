@@ -40,6 +40,9 @@ final class Engine{
   if(s!=NONE)save();return s;}
  boolean pref(String k){return p.getBoolean(k,false);}
  void pref(String k,boolean v){p.edit().putBoolean(k,v).apply();}
+ /** what became of the floating timer the last time the app was left: ok, idle, finished, off, perm or fail, and when */
+ String out(){return p.getString("out","");}
+ void out(String s){if(s.isEmpty())p.edit().remove("out").apply();else if(!out().startsWith(s+" "))p.edit().putString("out",s+" "+System.currentTimeMillis()).apply();}
  int num(String k,int d){return p.getInt(k,d);}
  void setNum(String k,int v){p.edit().putInt(k,v).apply();}
 }

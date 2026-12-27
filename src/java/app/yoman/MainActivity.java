@@ -14,10 +14,12 @@ public final class MainActivity extends Activity{
  static void changed(){if(me!=null)me.runOnUiThread(()->{if(me!=null)me.w.evaluateJavascript("window.onNative&&onNative()",null);});}
  static void js(String s){if(me!=null)me.runOnUiThread(()->{if(me!=null)me.w.evaluateJavascript(s,null);});}
  @Override protected void onNewIntent(Intent i){super.onNewIntent(i);why(i);if(i.hasExtra(android.content.pm.PackageInstaller.EXTRA_STATUS)){int s=i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,1);if(s==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)startActivity(i.getParcelableExtra(Intent.EXTRA_INTENT,Intent.class));else if(s!=0)say("העדכון לא הותקן. ייתכן שהחוסם האוטומטי של סמסונג פעיל.");}}
- private void bubble(){if(TimerService.live!=null)TimerService.live.refresh();}
- @Override protected void onStart(){super.onStart();visible=true;bubble();changed();Updater.check(this,false);}
- @Override protected void onResume(){super.onResume();js("window.onShow&&onShow()");}
- @Override protected void onStop(){visible=false;bubble();super.onStop();}
+ /** The floating timer follows the moment the app loses or gains the front. onStop can come up to ten seconds later, and a rest may be over by then.
+  *  A running timer whose service was stopped by the phone is started again here, while Android still allows it. */
+ private void front(boolean on){visible=on;Engine e=Engine.get(this);if(!on){e.out("");if(!e.active())e.out("idle");}if(TimerService.live!=null)TimerService.live.refresh();else if(e.active())try{TimerService.send(this,"sync");}catch(IllegalStateException x){android.util.Log.w("yoman","timer",x);}}
+ @Override protected void onStart(){super.onStart();changed();Updater.check(this,false);}
+ @Override protected void onResume(){super.onResume();front(true);js("window.onShow&&onShow()");}
+ @Override protected void onPause(){front(false);super.onPause();}
  @Override protected void onDestroy(){if(me==this)me=null;w.destroy();super.onDestroy();}
  @Override public void onBackPressed(){w.evaluateJavascript("window.nativeBack?nativeBack():false",r->{if(!"true".equals(r))moveTaskToBack(true);});}
  private void say(String t){Toast.makeText(this,t,Toast.LENGTH_LONG).show();}
@@ -45,6 +47,7 @@ public final class MainActivity extends Activity{
   @JavascriptInterface public void restore(){runOnUiThread(()->{int n=Updater.restore(MainActivity.this);say(n<0?"אין עדיין גיבוי אוטומטי.":"שוחזרו "+n+" רשומות מהגיבוי האוטומטי.");if(n>0)w.reload();});}
   @JavascriptInterface public void booted(){Updater.booted(c);}
   @JavascriptInterface public String perms(){return (Settings.canDrawOverlays(c)?"o":"")+(getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())?"b":"")+(checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==0?"n":"");}
+  @JavascriptInterface public String lastOut(){return e.out();}
   @JavascriptInterface public String health(){return Health.state(c);}
   @JavascriptInterface public void healthRead(String known){Health.read(c,known);}
   @JavascriptInterface public void ask(String k){runOnUiThread(()->{Uri u=Uri.parse("package:"+getPackageName());try{switch(k){

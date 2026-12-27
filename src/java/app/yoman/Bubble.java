@@ -5,7 +5,10 @@ final class Bubble{
  private final TimerService s;private final WindowManager wm;private final Handler h=new Handler(Looper.getMainLooper());private LinearLayout v,row;private TextView t,l,pause;private WindowManager.LayoutParams p;private final GradientDrawable bg=new GradientDrawable();private final Engine e;private long openUntil;
  Bubble(TimerService s){this.s=s;wm=s.getSystemService(WindowManager.class);e=Engine.get(s);}
  private int dp(float x){return Math.round(x*s.getResources().getDisplayMetrics().density);}
- void update(){boolean want=e.active()&&!e.phase.equals("finished")&&e.pref("bubble")&&!MainActivity.visible&&Settings.canDrawOverlays(s);if(!want){hide();return;}if(v==null)show();draw();}
+ /** false: the phone refused the window for now, so it is worth another try */
+ boolean update(){if(MainActivity.visible||!e.active()){hide();return true;}String no=!e.pref("bubble")?"off":!Settings.canDrawOverlays(s)?"perm":e.phase.equals("finished")?"finished":"";
+  if(!no.isEmpty()){hide();if(e.out().isEmpty())e.out(no);return true;}if(v!=null&&!v.isAttachedToWindow()&&System.currentTimeMillis()-shown>1000)hide();if(v==null)show();if(v==null){e.out("fail");return false;}e.out("ok");draw();return true;}
+ private long shown;
  private TextView button(String x,String say,Runnable r){TextView b=new TextView(s);b.setText(x);b.setContentDescription(say);b.setTextColor(Color.WHITE);b.setTextSize(14);b.setGravity(Gravity.CENTER);b.setMinWidth(dp(48));b.setMinHeight(dp(44));b.setPadding(dp(6),0,dp(6),0);b.setOnClickListener(z->{openUntil=System.currentTimeMillis()+5000;r.run();});row.addView(b);return b;}
  private void show(){v=new LinearLayout(s);v.setOrientation(LinearLayout.VERTICAL);v.setGravity(Gravity.CENTER);v.setPadding(dp(14),dp(6),dp(14),dp(7));bg.setCornerRadius(dp(18));v.setBackground(bg);
   t=new TextView(s);t.setTextColor(Color.WHITE);t.setTextSize(22);t.setTypeface(Typeface.DEFAULT_BOLD);t.setGravity(Gravity.CENTER);t.setIncludeFontPadding(false);l=new TextView(s);l.setTextColor(0xe6ffffff);l.setTextSize(12);l.setGravity(Gravity.CENTER);v.addView(t);v.addView(l);
@@ -15,7 +18,7 @@ final class Bubble{
     case MotionEvent.ACTION_MOVE:float a=m.getRawX()-dx,b=m.getRawY()-dy;if(!mv&&Math.hypot(a,b)<dp(10))return true;h2.removeCallbacks(hold);mv=true;p.x=x0+(int)a;p.y=y0+(int)b;if(v!=null)wm.updateViewLayout(v,p);return true;
     case MotionEvent.ACTION_CANCEL:h2.removeCallbacks(hold);return true;
     case MotionEvent.ACTION_UP:h2.removeCallbacks(hold);if(mv){e.setNum("bx",p.x);e.setNum("by",p.y);}else if((e.phase.equals("ready")||e.phase.equals("work"))&&e.paused==0&&row.getVisibility()==View.GONE)TimerService.send(s,"done");else open();return true;}return false;}});
-  try{wm.addView(v,p);}catch(RuntimeException x){v=null;}}
+  shown=System.currentTimeMillis();try{wm.addView(v,p);}catch(RuntimeException x){v=null;}}
  private final Handler h2=new Handler(Looper.getMainLooper());
  private void open(){openUntil=openUntil>System.currentTimeMillis()?0:System.currentTimeMillis()+5000;draw();}
  private void draw(){h.removeCallbacksAndMessages(null);if(v==null)return;boolean z=e.paused>0;org.json.JSONObject c=Conf.get(s,"bubble",z?"paused":e.phase);try{bg.setColor(Color.parseColor(c.optString("color","#1c1714")));}catch(IllegalArgumentException x){}
