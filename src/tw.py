@@ -104,8 +104,8 @@ with sync_playwright() as p:
         c.add_init_script(MOCK.replace(json.dumps(json.dumps(seed)),json.dumps(json.dumps({'settings/main':{},**{'sessions/'+x['id']:x for x in docs}}))));g.goto('https://yoman.local/index.html');g.wait_for_timeout(500);return g
     ua=lambda n,wk,w,r:{**old(n,{k:dict(ex=k,sets=s2(*[(v,r)]*3)) for k,v in (('bench',w),('ohtri',20),('inccurl',12))}),'week':wk}
     P=lambda:g.wait_for_timeout(200);N=lambda:g.evaluate("(()=>{const s=JSON.parse(YNative.state()),i=s.items[0]||{};return [s.phase,i.k,i.j,i.work,Math.round((s.end-Date.now())/1000)]})()")
-    g=opn([ua(5,2,60,8)]);g.click('.chips [data-d=UA]');g.click('#prim');P();a=g.inner_text('.wu');shot('v1');ui('warm-up with plates',all(x in a for x in ('30 × 8','42.5 × 5','50 × 2','10+1.25')) and (lambda z:z[2]<=z[3])(sc()))
-    g.click('#prim');P();g.evaluate("YNative.act('skip')");P();ui('the time for a set follows its reps',N()[3]==40 and g.locator('.wu').is_hidden())
+    g=opn([ua(5,2,60,8)]);g.click('.chips [data-d=UA]');g.click('#prim');P();a=g.inner_text('.wu');shot('v1');ui('warm-up with plates',all(x in a for x in ('32.5 × 8','45 × 5','52.5 × 2','15+1.25')) and (lambda z:z[2]<=z[3])(sc()))
+    g.click('#prim');P();g.evaluate("YNative.act('skip')");P();ui('the time for a set follows its reps',N()[3]==35 and g.locator('.wu').is_hidden())
     g.evaluate('YNative.__exp()');P();shot('v2');ui('an unlogged set is shown, the next one is current',g.locator('#missb').is_visible() and g.get_attribute('.set.now','data-i')=='2')
     g.click('.set[data-i="1"] [data-a=done]');P();ui('logging it late keeps the clock',N()[:3]==['rest','bench',2] and g.locator('#missb').is_hidden())
     g.evaluate("fK='ohtri';renderWorkout()");g.click('.set.now [data-a=done]');P();x=N();g.click('[data-a=ss]');P();y=N();shot('v3');ui('superset, then apart with a full rest',x[1]=='inccurl' and x[4]<=10 and y[1:3]==['ohtri',1] and y[4]>60)

@@ -995,7 +995,9 @@ function missed(){if(!cur)return[];if(miss.sid!==cur.id)miss={sid:cur.id,l:[]};f
  return miss.l=miss.l.filter(p=>{const x=cur.ex[p.k]&&cur.ex[p.k].sets[p.j];return x&&!x.done})}
 function logMissed(){const l=missed().filter(p=>cur.ex[p.k].sets[p.j].r>0);if(!l.length)return;for(const p of l)cur.ex[p.k].sets[p.j].done=true;touch();YN.act('log');renderWorkout();toast(l.length>1?l.length+' סטים נרשמו.':'הסט נרשם.')}
 function nBegin(from,how,force){if(cur._new)openSet=new Set();nSaveNow();nFrom=from;const q=nQueue(from,missed());if(force&&q[0])q[0].auto=true;YN.begin(cur.id,JSON.stringify(q),how);nPoll()}
-function nSync(){if(cur&&nSt.phase!=='idle'&&nSt.sid===cur.id)YN.queue(JSON.stringify(nQueue(nFrom,missed())))}
+// after the page was reloaded the last exercise is not known: stay with the one the timer is on, not with the first one left
+function nSync(){if(cur&&nSt.phase!=='idle'&&nSt.sid===cur.id&&!nFrom&&nSt.items[0]&&anyDone(cur))nFrom=nSt.items[0].k;
+ if(cur&&nSt.phase!=='idle'&&nSt.sid===cur.id)YN.queue(JSON.stringify(nQueue(nFrom,missed())))}
 startRest=()=>{};startLoop=k=>nBegin(k,'now',true);stopRest=()=>{YN.act('stop');$('rest').hidden=true};
 function nTick(k,x,el,late){if(late){nSync();if(!missed().length)YN.act('log');renderWorkout();return}const n=nextUp(k);if(x.done){nBegin(k,'rest');if(n)goTo(n,el);else renderWorkout()}else{nSync();renderWorkout()}}
 const nOn=()=>nSt.phase!=='idle'&&!!cur&&nSt.sid===cur.id;
