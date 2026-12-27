@@ -115,4 +115,20 @@ with sync_playwright() as p:
     g.click('#hist [data-open]:nth-of-type(3)');g.click('[data-a=fix]');shot('v4')
     for i in range(3):g.locator('.fr[data-k=bench] [data-f=w]').nth(i).fill('60')
     g.click('[data-a=fixsave]');P();ui('a corrected workout changes the best',g.evaluate("Math.max(...histOf('bench').flatMap(h=>h.sets.map(x=>x.w)))")==60 and '600' not in g.evaluate('YNative.all()'))
+    # nutrition: targets from the weigh-in, calories after the details, correction by the scale
+    def nut(kg,**st):
+        c=b.new_context(viewport=dict(width=384,height=800));g=c.new_page();g.on('pageerror',lambda e:er.append(str(e)));c.route('**/*',rt)
+        c.add_init_script(MOCK.replace(json.dumps(json.dumps(seed)),json.dumps(json.dumps({'settings/main':st,**{'body/'+D(n):dict(date=D(n),kg=k) for n,k in kg}}))))
+        g.goto('https://yoman.local/index.html');g.wait_for_timeout(600);g.click('#nut>summary');return g
+    flat=[(n,78) for n in range(0,28,3)];N=lambda:g.inner_text('#nut').replace('\n',' ')
+    g=nut([]);ui('nutrition asks for a weigh-in first','רשום שקילה' in N() and g.locator('#nut a.go').get_attribute('href').startswith('https://claude.ai/artifact/'))
+    g=nut(flat[:1]);a=N();shot('n1');ui('protein from the weight alone','155' in a and '40 גרם' in a and g.locator('#nut .tile').count()==1 and g.locator('[data-nutadj]').count()==0)
+    g.fill('[data-nut=h]','17');g.click('[data-nut=born]');ui('a wrong height is refused',g.evaluate("S.nut===undefined") and 'הגובה' in g.inner_text('#toast'))
+    g.fill('[data-nut=h]','178');g.fill('[data-nut=born]',str(datetime.date.today().year-30));g.select_option('[data-nut=sex]','m');g.wait_for_timeout(900);a=N();print(a);shot('n2')
+    ui('calories like the meal page',g.evaluate("nutTarget().kcal")==3000 and '3,000' in a and g.evaluate("JSON.parse(YNative.all())['settings/main'].nut.h")==178)
+    me=dict(h=178,born=datetime.date.today().year-30,sex='m',act='high');g=nut(flat,nut=me);shot('n3');g.click('[data-nutadj]');g.wait_for_timeout(900)
+    ui('a flat scale adds 200, then waits',g.evaluate("[nutTarget().kcal,nutStep(),JSON.parse(YNative.all())['settings/main'].nut.adj].join()")=='3200,0,200' and g.locator('[data-nutadj]').count()==0)
+    g=nut([(n,round(78-n*.04,2)) for n in range(0,28,3)],nut=me);ui('a good pace changes nothing',g.locator('[data-nutadj]').count()==0)
+    g=nut(flat,nut=me,goal='cut');ui('cutting lowers the calories and asks for less',g.evaluate("nutTarget().kcal")==2200 and g.get_attribute('[data-nutadj]','data-nutadj')=='-200')
+    g.click('#prim');g.wait_for_timeout(300);ui('hidden during a workout',g.locator('#nut').is_hidden())
     print('errors',er,'external',bad,g.evaluate('document.documentElement.scrollWidth'))
