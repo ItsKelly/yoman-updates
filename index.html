@@ -62,7 +62,9 @@ button:disabled{opacity:.45;cursor:default}
 .rec{background:var(--card2);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px}
 .rec b{font-family:Rubik}
 .rec .stall{color:var(--warn);display:block;margin-top:4px}
-.last{font-size:14px;color:var(--mute);margin:4px 0 8px}
+.last{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:4px 0 10px}
+.last small{display:block;font-size:13px;color:var(--mute)}.last b{font-size:18px}.last span{font-size:15px}.last p{flex-basis:100%;margin:0;font-size:14px;color:var(--mute)}
+.last.none{border:0;padding:0 2px;font-size:14px;color:var(--mute)}
 .colh{display:grid;grid-template-columns:24px 1fr 1fr;gap:6px;font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
 .set{border-top:1px solid var(--line);padding:8px 0}
 .set .l1{display:grid;grid-template-columns:24px 1fr 1fr;gap:6px;align-items:center}
@@ -720,11 +722,15 @@ function swapBox(slot,e){const opts=[slot.d,...slot.alt].filter(id=>id!==e.ex),h
 function setRow(x,j,u){return`<div class="set${x.done?' done':''}" data-i="${j}"><div class="l1"><span class="no">${j+1}${x.done&&x.rir!=null?`<small>R${x.rir}</small>`:''}</span><div class="stp"><button type="button" data-a="w-" aria-label="פחות משקל">−</button><input data-f="w" inputmode="decimal" value="${esc(x.w??'')}" placeholder="–" aria-label="משקל, סט ${j+1}"><span class="un w">${u}</span><button type="button" data-a="w+" aria-label="יותר משקל">+</button></div><div class="stp"><button type="button" data-a="r-" aria-label="פחות חזרות">−</button><input data-f="r" inputmode="numeric" value="${esc(x.r??'')}" aria-label="חזרות, סט ${j+1}"><span class="un">חזרות</span><button type="button" data-a="r+" aria-label="יותר חזרות">+</button></div><button type="button" class="chk" data-a="done" aria-pressed="${!!x.done}" aria-label="סט ${j+1} בוצע">✓</button></div><div class="l2"><span class="lbl">כמה עוד יכולת?</span><div class="rir" role="group" aria-label="חזרות ברזרבה">${[0,1,2,3,4].map(v=>`<button type="button" data-a="rir" data-v="${v}" aria-pressed="${x.rir===v}">${v===4?'4+':v}</button>`).join('')}</div></div></div>`}
 // only the last logged set asks how many reps were left; the first open set is outlined
 function marks(){for(const el of document.querySelectorAll('.ex[data-k]')){const e=cur.ex[el.dataset.k],l=e.sets.findLastIndex(x=>x.done),n=e.sets.findIndex(x=>!x.done);el.querySelectorAll('.set').forEach((r,j)=>{r.classList.toggle('rq',j===l);r.classList.toggle('now',j===n)})}}
+// what you did last time in this exercise, and your heaviest set ever (most reps when there is no weight)
+function lastBox(L,h,r){const last=h.at(-1);if(!last)return'<div class="last none">עוד לא רשמת את התרגיל הזה</div>';
+ const one=x=>setsTxt([x],L)+(L.u!=='bw'&&x.w>0?'':' חזרות'),top=h.flatMap(x=>x.sets).reduce((a,x)=>((L.u==='bw'?0:(x.w||0)-(a.w||0))||x.r-a.r)>0?x:a),kg=L.u!=='bw'&&last.sets.some(x=>x.w>0);
+ return`<div class="last"><div><small>בפעם הקודמת · ${heD(last.date)}</small><b>${esc(setsTxt(last.sets,L))}${kg?'':' חזרות'}</b></div><div><small>השיא שלך</small><span>${esc(one(top))}</span></div>${kg&&(r.up||r.down)?`<p>${r.up?'↑ היום עולים ל':'↓ היום יורדים ל'}-${fmtW(r.w)} ק״ג</p>`:''}</div>`}
 function planLine(r,t,L){const w=L.u==='bw'||(L.u==='add'&&!(r.w>0))?'משקל גוף':r.w==null?'משקל לבחירתך':'~'+fmtW(r.w)+' '+UNITS[L.u];return`${r.s} × ${r.r??t.a} חזרות · ${w} `}
-function cardBody(slot){const e=cur.ex[slot.k],L=LIB[e.ex],t=tgt(slot,e.ex,cur.week,cur.goal),h=histOf(e.ex,cur),r=recommend(e.ex,t,h),last=h.at(-1);
- const dn=e.sets.filter(x=>x.done).length,tot=e.sets.length;
+function cardBody(slot){const e=cur.ex[slot.k],L=LIB[e.ex],t=tgt(slot,e.ex,cur.week,cur.goal),h=histOf(e.ex,cur),r=recommend(e.ex,t,h);
+ const tot=e.sets.length;
  return`
-<div class="colh"><span>סט</span><span title="${esc(UNIT[L.u])}">${UNITS[L.u]}</span><span>חזרות</span><span></span></div>
+${lastBox(L,h,r)}<div class="colh"><span>סט</span><span title="${esc(UNIT[L.u])}">${UNITS[L.u]}</span><span>חזרות</span><span></span></div>
 ${e.sets.map((x,j)=>setRow(x,j,UNITS[L.u])).join('')}
 ${iconRow(slot,L)}${panOf[slot.k]?`<div class="pan">${{
  swap:()=>inner(swapBox(slot,e)),
@@ -733,7 +739,7 @@ ${iconRow(slot,L)}${panOf[slot.k]?`<div class="pan">${{
 ${slot.ss?`<p class="note">סופרסט עם ${esc(LIB[cur.ex[slot.ss].ex].n)}: סט כאן, מיד סט שם, ואז מנוחה. העמוד יעביר אותך בין השניים.</p>`:''}
 ${t.opt?'<p class="note">השבוע אפשר להוסיף סט אחד, אם ההתאוששות טובה.</p>':''}
 <div class="rec">${esc(r.why)}${r.stall?'<span class="stall">'+esc(r.stall)+'</span>':''}</div>
-${last?`<div class="last">בפעם הקודמת (${heD(last.date)}): ${esc(setsTxt(last.sets,L))}</div>`:''}<details class="sub"><summary>איך עושים את זה</summary>${inner(howTo(L))}</details>
+<details class="sub"><summary>איך עושים את זה</summary>${inner(howTo(L))}</details>
 <details class="sub"${openLoop?' open':''} data-lp><summary>טיימר לתרגיל הזה</summary>${inner(loopBox(slot))}</details>
 <div class="btns"><button type="button" class="sec" data-a="addset">+ סט</button>${tot>1?'<button type="button" class="sec" data-a="delset">− סט אחרון</button>':''}</div>`}[panOf[slot.k]]()}</div>`:''}`}
 // small drawing of the first pose, beside the name
@@ -774,9 +780,9 @@ ${ordBox()}
 <details class="card acc"><summary><h3>תאריך והערה</h3><i class="chev"></i></summary><div class="in"><p class="note">שבוע ${cur.week}: ${esc(BLOCK[cur.week-1])}</p><label>תאריך<input type="date" id="wdate" value="${esc(cur.date)}"></label><label style="margin-top:8px">הערה<textarea id="wnote" placeholder="איך הרגשת, שינה, כאבים">${esc(cur.note||'')}</textarea></label></div></details>`}
  marks();dock()}
 function focusHTML(){const xs=curX();let i=xs.findIndex(x=>x.k===fK);if(i<0){fK=(nextUp(lastK)||{k:xs[0].k}).k;i=xs.findIndex(x=>x.k===fK)}
- const sl=xs[i],e=cur.ex[sl.k],L=LIB[e.ex],t=tgt(sl,e.ex,cur.week,cur.goal),last=histOf(e.ex,cur).at(-1),dn=e.sets.filter(x=>x.done).length;
+ const sl=xs[i],e=cur.ex[sl.k],L=LIB[e.ex],t=tgt(sl,e.ex,cur.week,cur.goal),dn=e.sets.filter(x=>x.done).length;
  return`<div class="ex fx" data-k="${sl.k}" style="background:none;border:0"><div class="fh"><h2>${esc(L.n)}</h2><button type="button" data-a="fgo" data-to="${i-1}" aria-label="התרגיל הקודם"${i?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" data-a="fgo" data-to="${i+1}" aria-label="התרגיל הבא"${i<xs.length-1?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
-<p class="fs">יעד: ${rng(t.a,t.b)} חזרות${sl.ss?' · סופרסט':''}${last?'<br>פעם קודמת: '+esc(setsTxt(last.sets,L)):''}</p><span class="cnt">${dn}/${e.sets.length}</span>${cardBody(sl)}</div>`}
+<p class="fs">יעד: ${rng(t.a,t.b)} חזרות${sl.ss?' · סופרסט':''}</p><span class="cnt">${dn}/${e.sets.length}</span>${cardBody(sl)}</div>`}
 function rerenderCard(k){if(focused()){renderWorkout();return}const xs=curX(),i=xs.findIndex(s=>s.k===k),el=document.querySelector(`.ex[data-k="${k}"]`);if(el&&i>=0)el.outerHTML=card(xs[i],i);marks()}
 function updCount(el){const e=cur.ex[el.dataset.k],dn=e.sets.filter(x=>x.done).length,tot=e.sets.length;el.querySelector('.cnt').textContent=dn+'/'+tot;el.classList.toggle('alldone',tot>0&&dn>=tot);return tot>0&&dn>=tot}
 // which set comes next, superset aware: in a pair, the side with fewer done sets goes next (tie: the first one)
