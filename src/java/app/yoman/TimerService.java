@@ -20,13 +20,12 @@ public final class TimerService extends Service{
   if(!e.active()){bubble.hide();if(!soundHold){if(wl.isHeld())wl.release();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();}return;}
   if(e.timed()){long left=Math.max(0,e.end-System.currentTimeMillis());wl.acquire(left+8000);h.postDelayed(due,left);am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.end,al);}
   else if(!soundHold&&wl.isHeld())wl.release();
-  getSystemService(NotificationManager.class).notify(1,note());h.removeCallbacks(again);if(!bubble.update()&&tries++<10)h.postDelayed(again,1500);else tries=0;}
- private int tries;private final Runnable again=this::refresh;
+  getSystemService(NotificationManager.class).notify(1,note());bubble.update();}
  private PendingIntent pi(String a){return PendingIntent.getForegroundService(this,a.hashCode(),new Intent(this,TimerService.class).setAction(a),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);}
  private Notification.Action act(String t,String a){return new Notification.Action.Builder(null,t,pi(a)).build();}
  private Notification note(){JSONObject i=e.item();String ph=e.paused>0?"paused":e.phase;long q=Math.max(0,(e.end-(e.paused>0?e.paused:System.currentTimeMillis())+999)/1000);String left=String.format(java.util.Locale.US,"%d:%02d",q/60,q%60);JSONObject c=Conf.get(this,"notes",ph);
   Notification.Builder b=new Notification.Builder(this,"timer").setSmallIcon(R.drawable.ic_n).setColor(0xffd6392a).setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_STOPWATCH).setVisibility(Notification.VISIBILITY_PUBLIC).setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-   .setDeleteIntent(pi("sync")).setContentIntent(PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE));
+   .setContentIntent(PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE));
   Bundle x=new Bundle();x.putBoolean("android.requestPromotedOngoing",true);b.addExtras(x);
   if(e.timed())b.setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true).setWhen(e.end);else b.setShowWhen(false);
   // [label, action, "pending" = only with an unlogged set, "clean" = only without one]; Android shows the first three
