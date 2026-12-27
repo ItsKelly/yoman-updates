@@ -35,6 +35,15 @@ sh('pm grant app.yoman android.permission.POST_NOTIFICATIONS');sh('appops set ap
 sh('am start -W -n app.yoman/.MainActivity');find('התחלת אימון',90);shot('home');find('עוד סט');ok(True,'journal opens')
 tap('התחלת אימון');find('סיימתי סט 1');shot('set');ok(state()[0]=='ready','workout started')
 tap('סיימתי סט 1');find('להתחיל עכשיו');shot('rest');ok(state()[0]=='rest','rest after a set')
+over=lambda:'APPLICATION_OVERLAY' in sh('dumpsys window windows')
+def leave(how,cmd,stay=6):
+    # seconds from leaving the app until the floating timer is on the screen, and whether it is still there later
+    t=time.time();sh(cmd)
+    while not over() and time.time()-t<20:time.sleep(.1)
+    d=time.time()-t;time.sleep(stay);print(f'left by {how}: floating timer after {d:.1f}s, still there: {over()}');return d
+back=lambda:(sh('am start -W -n app.yoman/.MainActivity'),time.sleep(2))
+for how,cmd in (('home','input keyevent HOME'),('back','input keyevent BACK'),('another app','am start -a android.settings.SETTINGS'),('recent apps','input keyevent APP_SWITCH')):leave(how,cmd,1);sh('input keyevent HOME');back()
+adb('root');time.sleep(4);sh('input keyevent HOME');time.sleep(3);sh('kill -9 $(pidof app.yoman)');time.sleep(8);print('killed in the background: floating timer back:',over());back();leave('home after a kill','input keyevent HOME',1);back()
 sh('input keyevent HOME');time.sleep(5);shot('bubble');ok('APPLICATION_OVERLAY' in sh('dumpsys window windows'),'floating timer over the home screen')
 sh('cmd statusbar expand-notifications');time.sleep(2);find('מנוחה');shot('notification');ok('app.yoman' in sh('dumpsys notification --noredact'),'notification');sh('cmd statusbar collapse')
 dbg('pause');ok(state()[1]>0,'pause');dbg('pause');ok(state()[1]==0,'resume');dbg('skip');ok(state()[0]=='work','timed set');shot('bubble-set')
