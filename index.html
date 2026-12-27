@@ -33,6 +33,8 @@ input,select,textarea{font:16px Assistant,sans-serif;color:var(--ink);background
 textarea{min-height:64px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 button{font:600 16px Assistant,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--red);color:#fff;touch-action:manipulation}
+.nutd{margin-top:14px}
+a.go{display:inline-flex;align-items:center;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
 button.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 button.q{background:transparent;color:var(--blue);padding:8px 6px}
 button.dang{background:transparent;color:var(--redk);padding:8px 6px}
@@ -361,6 +363,7 @@ button.it .t{flex:1}button.it .t span:last-child{font-weight:500;color:var(--mut
   <div class="row2"><label>משקל (ק״ג)<input id="wkg" inputmode="decimal" placeholder="למשל 78.4"></label><label>אחוז שומן (לא חובה)<input id="wfat" inputmode="decimal"></label><label>היקף מותן בס״מ (פעם בשבוע)<input id="wwaist" inputmode="decimal"></label></div>
   <div class="btns"><button id="wsave" type="button">שמירה</button><span class="note" id="wmsg" role="status"></span></div>
   <p class="note" id="wtip"></p></div></details>
+ <details class="card acc" id="nut"><summary><h3>תזונה</h3><span class="val" id="nutv"></span><i class="chev"></i></summary><div class="in" id="nutb"></div></details>
  <div class="btns" id="wcbox" hidden><button class="dang" type="button" id="wcancel">ביטול האימון ומחיקתו</button></div>
  <div id="analysis" hidden></div>
 </section>
@@ -825,7 +828,7 @@ function goTo(n,from){lastK=n?n.k:null;if(!n)return;if(focused()){const c=fK!==n
 let fullH=innerHeight,ftReady=false;
 function menu(){const c=document.body.classList,d=!$('dock').hidden;fullH=Math.max(fullH,innerHeight);const kb=innerHeight<fullH-150;c.toggle('kb',kb);c.toggle('nonav',(d&&focused())||kb);c.toggle('docked',d);c.toggle('timed',d&&nOn());$('nav').children[0].classList.toggle('live',working()&&view!=='log')}
 addEventListener('resize',()=>menu());
-function dock(){const show=view==='log'&&cur&&$('analysis').hidden,f=show&&focused(),w=show&&working();$('dock').hidden=!show;$('ftb').hidden=!w;document.querySelector('header').hidden=!!f;$('wq').hidden=w||!$('analysis').hidden;if(ftReady)ftDraw();$('wcbox').hidden=!w||f;$('flist').textContent=f?'כל התרגילים':'חזרה לתרגיל';menu();if(!show)return;
+function dock(){const show=view==='log'&&cur&&$('analysis').hidden,f=show&&focused(),w=show&&working();$('dock').hidden=!show;$('ftb').hidden=!w;document.querySelector('header').hidden=!!f;$('wq').hidden=$('nut').hidden=w||!$('analysis').hidden;if(ftReady)ftDraw();$('wcbox').hidden=!w||f;$('flist').textContent=f?'כל התרגילים':'חזרה לתרגיל';menu();if(!show)return;
  const all=curX().flatMap(x=>cur.ex[x.k].sets),d=all.filter(x=>x.done).length;$('fbar').style.width=100*d/all.length+'%';$('fcnt').textContent=d+'/'+all.length;nPoll()}
 // sets where RIR was marked but the ✓ was forgotten
 const rirOnly=s=>entries(s).flatMap(e=>e.sets).filter(x=>!x.done&&x.rir!=null&&x.r>0);
@@ -1170,7 +1173,7 @@ function meVals(){const st=bodyStats(),lf=S.lifts||{},b=blockInfo(),n=Object.key
 let setT=null,setDirty=false;
 async function putSettings(){if(!setLoaded||!db)return;clearTimeout(setT);setDirty=false;try{await db.doc('settings/main').set(JSON.parse(JSON.stringify(S)));$('setmsg').textContent='נשמר ✓'}catch(e){setDirty=true;$('setmsg').textContent='לא נשמר. נסה שוב.';toast('ההגדרה לא נשמרה. בדוק את החיבור.');setTimeout(()=>{if(setDirty)putSettings()},15000)}}
 function saveSettings(){if(!setLoaded||!db)return;clearTimeout(setT);setDirty=true;$('setmsg').textContent='שומר…';setT=setTimeout(putSettings,500)}
-$('goal').addEventListener('change',e=>{if(e.target.name!=='goal'||!GOALS[e.target.value])return;S={...S,goal:e.target.value};saveSettings();header();renderRun();if(cur&&!anyDone(cur)){cur=fresh(cur.day);renderWorkout()}toast('המטרה עודכנה. היא חלה מהאימון הבא.')});
+$('goal').addEventListener('change',e=>{if(e.target.name!=='goal'||!GOALS[e.target.value])return;S={...S,goal:e.target.value};saveSettings();header();renderRun();renderWQ();if(cur&&!anyDone(cur)){cur=fresh(cur.day);renderWorkout()}toast('המטרה עודכנה. היא חלה מהאימון הבא.')});
 $('lifts').addEventListener('change',e=>{const t=e.target;if(!t.dataset.l)return;const lf={...(S.lifts||{})};lf[t.dataset.l]={...(lf[t.dataset.l]||{}),[t.dataset.f]:num(t.value)};S={...S,lifts:lf};saveSettings();renderMe();if(cur&&!anyDone(cur)){cur=fresh(cur.day);renderWorkout()}});
 $('r5k').addEventListener('change',e=>{const v=e.target.value.trim();let sec=null;if(v){const m=v.match(/^(\d{1,3})(?::(\d{1,2}))?$/);if(!m){toast('כתוב זמן בצורה 25:30');return}sec=+m[1]*60+(+m[2]||0)}S={...S,run5k:sec};saveSettings();renderRun()});
 $('newblock').addEventListener('click',e=>{if(!setLoaded)return;if(!arm(e.target,'להתחיל בלוק חדש? לחץ שוב'))return;S={...S,blockStart:TODAY};saveSettings();header();renderMe();if(cur&&!anyDone(cur)){cur=fresh(cur.day);renderWorkout()}toast('בלוק חדש מתחיל. שבוע 1 הוא שבוע כיול.')});
@@ -1179,7 +1182,7 @@ $('bsave').addEventListener('click',async()=>{const date=$('bdate').value||TODAY
 document.addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(!d||!db)return;if(!arm(d))return;d.disabled=true;try{if(d.dataset.del.startsWith('runs/'))await hSkip(d.dataset.del.slice(5));await db.doc(d.dataset.del).delete();if(d.dataset.del.startsWith('sessions/'))unstash(d.dataset.del.slice(9))}catch(_){d.disabled=false;d.textContent='לא נמחק'}});
 
 // ---------- body weight ----------
-const BODYRATE={muscle:[.5,1],cut:[-4,-2],strength:[0,1],maintain:[-.5,.5]};// % of body weight per month
+const BODYRATE={muscle:[1,2],cut:[-4,-2],strength:[0,1],maintain:[-.5,.5]};// % of body weight per month
 function bodyList(){const B=Object.values(BODY).filter(x=>x&&x.date&&x.kg>0).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return B.map(x=>{const d=parse(x.date),w=B.filter(y=>{const g=(d-parse(y.date))/864e5;return g>=0&&g<7});return{...x,avg:fx(Math.round(w.reduce((s,y)=>s+y.kg,0)/w.length*10)/10)}})}
 function bodyStats(){const B=bodyList(),r7=B.filter(x=>daysAgo(x.date)>=0&&daysAgo(x.date)<7),st={n:B.length,today:B.some(x=>x.date===TODAY),avg:null,rate:null,pct:null};
@@ -1190,7 +1193,7 @@ function rateTxt(st){if(st.rate==null)return st.n?'הקצב יופיע אחרי 
 function rateVerdict(st){if(st.pct==null)return'';const g=goal(),[lo,hi]=BODYRATE[g];if(st.pct>=lo&&st.pct<=hi)return'הקצב מתאים למטרה ('+GOALS[g].n+').';
  if(g==='cut')return st.pct<lo?'יורד מהר מהיעד (0.5% עד 1% בשבוע). בקצב כזה יש סיכון לאבד שריר, כדאי להוסיף קצת אוכל.':'יורד לאט מהיעד (0.5% עד 1% בשבוע). אם זה נמשך עוד שבועיים, כדאי להוריד קצת אוכל.';
  return st.pct<lo?`לאט מהיעד (${lo}% עד ${hi}% בחודש). אם זה נמשך עוד שבועיים, כדאי להוסיף קצת אוכל, בערך 200 קלוריות ביום.`:`מהר מהיעד (${lo}% עד ${hi}% בחודש), וחלק מזה כנראה שומן. כדאי להוריד קצת, בערך 200 קלוריות ביום.`}
-function renderWQ(){const st=bodyStats(),t=BODY[TODAY]||{};
+function renderWQ(){renderNut();const st=bodyStats(),t=BODY[TODAY]||{};
  $('wqs').textContent=st.avg!=null?'ממוצע 7 ימים: '+fmtW(st.avg)+' ק״ג'+(st.rate!=null?' · '+rateTxt(st):''):st.n?'אין שקילה בשבוע האחרון':'בבוקר, אחרי שירותים ולפני אוכל';
  const c=$('wqc');c.textContent=st.today?'היום ✓':st.avg!=null?fmtW(st.avg)+' ק״ג':'';c.classList.toggle('ok',st.today);
  const tips=[],v=rateVerdict(st);if(v)tips.push(v);if(st.rate==null&&st.n)tips.push(rateTxt(st)+'.');
@@ -1201,6 +1204,36 @@ async function saveBody(date,kg,fat,waist,msg){if(!(kg>0)){msg.textContent='חס
  if(!db){msg.textContent='השמירה עוד לא מחוברת. נסה שוב בעוד רגע.';return false}const o=BODY[date]||{},d={...o,date,kg};if(fat!=null)d.fat=fat;if(waist!=null)d.waist=waist;
  msg.textContent='שומר…';try{await db.collection('body').doc(date).set(d);BODY={...BODY,[date]:d};msg.textContent='נשמר ✓';return true}catch(e){msg.textContent='לא נשמר. נסה שוב.';return false}}
 $('wsave').addEventListener('click',async()=>{const ok=await saveBody(TODAY,num($('wkg').value),num($('wfat').value),num($('wwaist').value),$('wmsg'));if(ok){$('wsave').blur();renderWQ();setTimeout(()=>{$('wq').open=false;$('wmsg').textContent=''},900)}});
+
+// ---------- nutrition ----------
+// Same formula as the meal photo page, so both show the same calories: Mifflin-St Jeor × activity + goal. S.nut={h,born,sex,act,adj,adjAt}
+const MEALS='https://claude.ai/artifact/HhbbVBZHuamFtXWuu2KxEa';
+const NUTG={muscle:[300,2],cut:[-500,1.8],strength:[150,1.8],maintain:[0,1.6]};// calories a day, grams of protein per kg
+const NUTA={mid:[1.375,'2 עד 3 אימונים בשבוע'],high:[1.55,'4 אימונים ומעלה']};
+function nutTarget(){const n=S.nut||{},kg=bodyStats().avg??bodyList().at(-1)?.kg;if(!(kg>0))return null;
+ const[plus,pk]=NUTG[goal()],o={kg,p:Math.round(kg*pk/5)*5,kcal:null};
+ if(n.h&&n.born&&n.sex){const rest=10*kg+6.25*n.h-5*(new Date().getFullYear()-n.born)+(n.sex==='m'?5:-161);o.kcal=Math.max(1200,Math.round((rest*(NUTA[n.act]||NUTA.high)[0]+plus+(n.adj||0))/50)*50)}
+ return o}
+// The scale has the last word. After two weeks of weighing, and three weeks after the last change, offer 200 calories up or down.
+function nutStep(){const st=bodyStats(),n=S.nut||{};if(st.pct==null||(n.adjAt&&daysAgo(n.adjAt)<21)||!bodyList().some(x=>daysAgo(x.date)>=13&&daysAgo(x.date)<28))return 0;
+ const[lo,hi]=BODYRATE[goal()];return st.pct<lo?200:st.pct>hi?-200:0}
+function renderNut(){const box=$('nutb'),ae=document.activeElement;if(ae&&box.contains(ae)&&ae.matches('input,select'))return;
+ const n=S.nut||{},t=nutTarget(),d=t&&t.kcal?nutStep():0,off=setLoaded?'':' disabled',open=box.querySelector('details')?.open;
+ $('nutv').textContent=t?t.p+' ג׳ חלבון ביום':'';
+ const form=`<div class="row2"><label>גובה (ס״מ)<input data-nut="h" inputmode="numeric" value="${esc(n.h??'')}"${off}></label><label>שנת לידה<input data-nut="born" inputmode="numeric" value="${esc(n.born??'')}"${off}></label>
+<label>מין<select data-nut="sex"${off}><option value="">לבחור</option><option value="m"${n.sex==='m'?' selected':''}>גבר</option><option value="f"${n.sex==='f'?' selected':''}>אישה</option></select></label>
+<label>אימונים<select data-nut="act"${off}>${Object.entries(NUTA).map(([k,v])=>`<option value="${k}"${(n.act||'high')===k?' selected':''}>${v[1]}</option>`).join('')}</select></label></div>`;
+ box.innerHTML=(t?`<div class="tiles"><div class="tile"><b>${t.p} ג׳</b><span>חלבון ביום</span></div>${t.kcal?`<div class="tile"><b>${t.kcal.toLocaleString('en-US')}</b><span>קלוריות ביום, בערך</span></div>`:''}</div>
+<p><b>בפועל:</b> 4 ארוחות עם בערך ${Math.round(t.p/20)*5} גרם חלבון בכל אחת.</p>`:'<p>רשום שקילה אחת למעלה, ויופיע כאן כמה חלבון לאכול ביום.</p>')
+ +(d?`<p>${d>0?'המשקל נמוך מהקצב המתאים למטרה.':'המשקל גבוה מהקצב המתאים למטרה.'}</p><div class="btns"><button type="button" class="sec" data-nutadj="${d}">${d>0?'להוסיף 200 קלוריות ליעד':'להוריד 200 קלוריות מהיעד'}</button></div>`:'')
+ +`<div class="btns"><a class="go" href="${MEALS}" target="_blank" rel="noopener">לצלם ארוחה</a></div>`
+ +(t&&!t.kcal?`<p class="note">כדי לחשב גם קלוריות, ממלאים פעם אחת:</p>${form}`:t?`<details class="nutd"${open?' open':''}><summary class="note">הפרטים לחישוב</summary>${form}<p class="note">זו נקודת התחלה כללית ולא ייעוץ רפואי. המשקל לאורך זמן קובע אם צריך לשנות.</p></details>`:'')}
+const NUTR={h:[120,230,'הגובה'],born:[1920,new Date().getFullYear()-14,'שנת הלידה']};
+$('nutb').addEventListener('change',e=>{const k=e.target.dataset.nut;if(!k||!setLoaded)return;let v=e.target.value;if(NUTR[k]&&v.trim()){const[lo,hi,t]=NUTR[k];v=num(v);if(!(v>=lo&&v<=hi)){toast(t+' לא נראה נכון. בדוק את המספר.');return}}
+ S={...S,nut:{...(S.nut||{}),[k]:v||null}};saveSettings();if(e.target.matches('select')){document.activeElement?.blur();renderNut()}});
+$('nut').addEventListener('toggle',e=>{if(e.target.open)e.target.scrollIntoView({block:'center'})});
+$('nutb').addEventListener('focusout',()=>setTimeout(renderNut,300));// later than the tap that moved the focus
+$('nutb').addEventListener('click',e=>{const b=e.target.closest('[data-nutadj]');if(!b||!setLoaded)return;const n=S.nut||{};S={...S,nut:{...n,adj:(n.adj||0)+ +b.dataset.nutadj,adjAt:TODAY}};saveSettings();renderNut();toast('היעד עודכן. בודקים שוב בעוד 3 שבועות.')});
 
 // ---------- progress ----------
 function exWithHist(){const c={};for(const s of sorted())for(const e of entries(s))if(doneSets(e).length)c[e.ex]=(c[e.ex]||0)+1;return Object.keys(c).sort((a,b)=>(LIB[b].c-LIB[a].c)||(c[b]-c[a]))}
@@ -1320,7 +1353,7 @@ try{const r=JSON.parse(lsGet(RK));if(r&&Array.isArray(r.ph)&&r.ph.length&&r.ph.a
 function watch(col,fn){db.collection(col).onSnapshot(s=>{const m={};for(const d of s.docs)m[d.id]=d.data();fn(m,s)},()=>{})}
 const loadT=setTimeout(()=>{if(!sesLoaded)sst('הנתונים השמורים עוד לא נטענו. אפשר להתחיל, והשמירה תנסה כשהחיבור יחזור.')},10000);
 (window.claude?window.claude.use('db'):Promise.resolve(null)).then(x=>{db=x;if(!db){sst('השמירה לא זמינה בתצוגה הזאת.');return}
- db.doc('settings/main').onSnapshot(s=>{if(setDirty||(!s.exists&&s.metadata&&s.metadata.fromCache))return;S=s.exists?{...s.data()}:{};const first=!setLoaded;setLoaded=true;header();if(view==='me')renderMe();if(view==='run')renderRun();if(view==='plan')renderPlan();if(first&&cur&&sesLoaded){if(cur._new)cur=fresh(nextDay());if($('analysis').hidden)renderWorkout()}},()=>{});
+ db.doc('settings/main').onSnapshot(s=>{if(setDirty||(!s.exists&&s.metadata&&s.metadata.fromCache))return;S=s.exists?{...s.data()}:{};const first=!setLoaded;setLoaded=true;header();renderWQ();if(view==='me')renderMe();if(view==='run')renderRun();if(view==='plan')renderPlan();if(first&&cur&&sesLoaded){if(cur._new)cur=fresh(nextDay());if($('analysis').hidden)renderWorkout()}},()=>{});
  watch('sessions',(m,s)=>{const keep=cur&&!cur._new?cur.id:null;SES=m;for(const id in SES)SES[id]={...SES[id],id};overlay();const first=!sesLoaded;if(!s.metadata||!s.metadata.fromCache){sesLoaded=true;clearTimeout(loadT)}
   if(first&&sesLoaded&&(!cur||cur._new)&&$('analysis').hidden){const fin=Math.max(0,...sorted().filter(x=>x.done).map(x=>x.startedAt||0)),cand=sorted().filter(x=>!x.done&&daysAgo(x.date)<=1&&daysAgo(x.date)>=0),open=cand.filter(anyDone).at(-1)||cand.filter(x=>x.date===TODAY&&(x.startedAt||0)>fin).at(-1);cur=open?JSON.parse(JSON.stringify(open)):fresh(nextDay());if($('analysis').hidden)renderWorkout();if(open)sst('המשך של האימון הפתוח מ-'+heD(open.date))}
   if(first&&sesLoaded)sendPending();
