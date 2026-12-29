@@ -343,6 +343,8 @@ button.it .t{flex:1}button.it .t span:last-child{font-weight:500;color:var(--mut
 #rlist .it .t{flex:1;display:block}#rlist .it .t small{display:block;color:var(--mute);font-weight:400;font-size:14px;line-height:1.2}
 .q2{font-family:Rubik;font-weight:700;white-space:nowrap}
 #rlist .it .d{justify-content:space-between;padding-bottom:12px}.it .d .dang{margin:0}#rlist .chips{padding-bottom:12px}#rlist .chips .note{flex-basis:100%}
+.seg.two{grid-template-columns:1fr 1fr;margin:12px 0}.seg.two button{min-height:44px}
+.swo{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.swl{list-style:none;margin:12px 0;padding:0}.swl li{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.swl span{color:var(--mute);font-size:14px}.swl b{font-weight:500}.swl small{display:block;color:var(--mute);font-weight:400;font-size:14px}
 .ftc h3{margin-bottom:6px}.ftc .q2.off{color:var(--mute);font-weight:500}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -368,9 +370,12 @@ button.it .t{flex:1}button.it .t span:last-child{font-weight:500;color:var(--mut
  <div id="analysis" hidden></div>
 </section>
 <section id="v-run" hidden>
- <div class="card" id="runrec"></div>
+ <div class="card" id="aero"><div id="aerh"></div>
+  <div class="seg two" id="aseg" role="group" aria-label="ריצה או שחייה"></div>
+  <div id="runrec"></div>
+  <div id="swim"><div id="swb"></div></div></div>
  <div class="card" id="hc" hidden></div>
- <h3 class="hd">ריצות אחרונות</h3>
+ <h3 class="hd">ריצות ושחיות אחרונות</h3>
  <div class="list" id="rlist"></div>
  <details class="card acc" id="rform" style="margin-top:12px"><summary><h3>רישום ריצה או שחייה ביד</h3><i class="chev"></i></summary><div class="in">
   <div class="row2" style="margin-top:8px">
@@ -458,7 +463,7 @@ button.it .t{flex:1}button.it .t span:last-child{font-weight:500;color:var(--mut
  <div class="ctl"><button type="button" id="prim"></button><button type="button" id="cpause" aria-label="השהיה"></button><button type="button" id="rplus">+30</button><button type="button" id="cstop" aria-label="עצירת הטיימר"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button></div>
  <span id="sst" hidden></span><button id="rskip" hidden></button>
 </div></div>
-<nav id="nav" aria-label="תפריט"><a href="#log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6.5 7v10M17.5 7v10M21 10v4M6.5 12h11"/></svg>אימון</a><a href="#run"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.5" r="2"/><path d="M4 20l4-1 3-5-3-3 4-4 4 3 3 1M11 14l4 2v5M8 11l4-4-4-.5L5.500 9"/></svg>ריצה</a><a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4.500-5 4 3L19 6M15 6h4v4"/></svg>התקדמות</a><a href="#me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>הנתונים שלי</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2.500v3M16 2.500v3M8 11h8M8 15.500h5"/></svg>התוכנית</a></nav>
+<nav id="nav" aria-label="תפריט"><a href="#log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6.5 7v10M17.5 7v10M21 10v4M6.5 12h11"/></svg>אימון</a><a href="#run"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.5" r="2"/><path d="M4 20l4-1 3-5-3-3 4-4 4 3 3 1M11 14l4 2v5M8 11l4-4-4-.5L5.500 9"/></svg>אירובי</a><a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4.500-5 4 3L19 6M15 6h4v4"/></svg>התקדמות</a><a href="#me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>הנתונים שלי</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2.500v3M16 2.500v3M8 11h8M8 15.500h5"/></svg>התוכנית</a></nav>
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
 // ---------- the Android app: storage and timer live in native code (window.YNative) ----------
@@ -588,12 +593,20 @@ LB:{n:'תחתון B',f:'רגל אחת וירך אחורית',x:[
  S_('abs2','hangleg',3,10,15,1,1,60,['abs','abwheel'],'seatcalf')]}};
 const ORDER=['UA','LA','UB','LB'];
 const GOALS={
- muscle:{n:'בניית שריר',d:'ברירת המחדל. 6 עד 20 חזרות, 0 עד 2 חזרות ברזרבה, ריצה קלה פעם או פעמיים בשבוע. אוכלים מעט מעל התחזוקה.'},
- cut:{n:'חיטוב',d:'אותם משקלים ואותו נפח כדי לשמור על השריר, בלי שבוע הוספת סטים. ריצות ארוכות יותר, 2 עד 3 בשבוע. גירעון קלורי מתון.'},
- strength:{n:'כוח',d:'בתרגילים המורכבים 4 עד 6 חזרות ומנוחה ארוכה. הבידוד נשאר כמו שהוא. ריצה קצרה פעם בשבוע.'},
+ muscle:{n:'בניית שריר',d:'ברירת המחדל. 6 עד 20 חזרות, 0 עד 2 חזרות ברזרבה, ריצה קלה או שחייה פעם או פעמיים בשבוע. אוכלים מעט מעל התחזוקה.'},
+ cut:{n:'חיטוב',d:'אותם משקלים ואותו נפח כדי לשמור על השריר, בלי שבוע הוספת סטים. אירובי 2 עד 3 פעמים בשבוע, ריצות ארוכות יותר או שחייה. גירעון קלורי מתון.'},
+ strength:{n:'כוח',d:'בתרגילים המורכבים 4 עד 6 חזרות ומנוחה ארוכה. הבידוד נשאר כמו שהוא. ריצה קצרה או שחייה פעם בשבוע.'},
  maintain:{n:'שמירה',d:'לתקופה עמוסה: בערך 60% מהסטים באותה עצימות. מספיק כדי לא לאבד שריר וכוח.'}};
 const BLOCK=['כיול: משקלות שמשאירים 3 חזרות ברזרבה בכל הסטים.','RIR לפי התוכנית, ומתחילים להעלות משקל.','RIR לפי התוכנית, ומעלים משקל איפה שאפשר.','אפשר להוסיף סט אחד לתרגיל אחד או שניים שהכי רוצים לחזק.','השבוע הכי קשה: מורכבים ב-1 RIR, בידוד עד 0.','דילואד: חצי מהסטים, אותם משקלים, 3 עד 4 RIR. אחריו בלוק חדש.'];
 const RUNPLAN={muscle:[25,28,30,33,36,25],cut:[30,33,36,40,44,30],strength:[20,22,25,25,28,20],maintain:[25,25,28,28,30,20]};
+// The weekly swim, by the week of the block. m = main set [reps, metres, effort of 10, rest], x = sprints. A 50 m pool swaps 25 m sprints for 50 m with one fast half, and adds 5 s of rest.
+const SWIM=[
+ {n:'בסיס אירובי',m:[6,100,'7',20]},
+ {n:'מהירות',m:[8,50,'8',20],x:[4,'']},
+ {n:'סיבולת',m:[4,200,'7',30]},
+ {n:'עצימות, בסגנון כדורמים',m:[10,50,'8',20],x:[4,' בראש מורם']},
+ {n:'קל יותר, כי זה השבוע הכבד במשקולות',m:[6,100,'6',20]},
+ {n:'מבחן 400, בשבוע הקל של המשקולות',test:1}];
 const RUNWEEK={muscle:'1 עד 2',cut:'2 עד 3',strength:'1',maintain:'1 עד 2'};
 // starting-weight estimates from stated lifts: [lift, ratio of its 1RM]
 const START={bench:['bench',1],incbb:['bench',.8],dbbench:['bench',.36],incdb:['bench',.3],squat:['squat',1],frontsquat:['squat',.8],deadlift:['deadlift',1],rdl:['deadlift',.65],bbohp:['press',1],ohp:['press',.38]};
@@ -1104,13 +1117,61 @@ function runRec(){const g=goal(),b=blockInfo(),plan=RUNPLAN[g];let min=plan[b.wk
  if(b.wk===6)why.push('שבוע דילואד: ריצה קצרה וקלה.');
  const wkCount=runList().filter(r=>(r.type==='run'||r.type==='swim')&&daysAgo(r.date)<7&&daysAgo(r.date)>=0).length;
  return{min,pace,km:pace?Math.round(min*60/pace*10)/10:null,why,src,wkCount,target:RUNWEEK[g]}}
-function renderRun(){const r=runRec();
- $('runrec').innerHTML=`<h3>הריצה הבאה</h3><div class="nums"><div><b>${r.min}</b><span>דקות</span></div>${r.km?`<div><b>${r.km}</b><span>ק״מ, בערך</span></div>`:''}${r.pace?`<div><b>${rng(mmss(r.pace-10),mmss(r.pace+10))}</b><span>דקות לק״מ</span></div>`:''}</div>
+// Running and swimming share one weekly target: either one fills it, the other is an extra. The switch shows one of them at a time.
+let aer=null;
+const aerNow=()=>aer||((runList().find(r=>r.type==='run'||r.type==='swim')||{}).type)||'run';
+function renderAero(r){const[lo,hi=lo]=r.target.split(' עד ').map(Number),n=r.wkCount,a=aerNow();
+ const t=n>=hi?'הגעת ליעד. עוד אירובי השבוע לא נחוץ, עדיף לשמור כוח למשקולות.':n>=lo?'עשית את המינימום. עוד ריצה או שחייה היא תוספת, לא חובה.':lo>1?'ריצות, שחייה או שילוב ביניהן, לבחירתך.':hi>1?'ריצה או שחייה, לבחירתך. אחת מספיקה, והשנייה היא תוספת.':'ריצה או שחייה, לבחירתך. אחת מספיקה.';
+ $('aerh').innerHTML=`<h3>אירובי השבוע</h3><p>${t}</p><p class="note">ב-7 הימים האחרונים: ${n} · היעד: ${esc(r.target)} בשבוע</p>`;
+ $('aseg').innerHTML=[['run','ריצה'],['swim','שחייה']].map(([k,v])=>`<button type="button" data-aer="${k}" aria-pressed="${a===k}">${v}</button>`).join('');
+ $('runrec').hidden=a!=='run';$('swim').hidden=a!=='swim'}
+$('aseg').addEventListener('click',e=>{const b=e.target.closest('[data-aer]');if(b){aer=b.dataset.aer;renderAero(runRec())}});
+function renderRun(){const r=runRec();renderAero(r);renderSwim();
+ $('runrec').innerHTML=`<div class="nums"><div><b>${r.min}</b><span>דקות</span></div>${r.km?`<div><b>${r.km}</b><span>ק״מ, בערך</span></div>`:''}${r.pace?`<div><b>${rng(mmss(r.pace-10),mmss(r.pace+10))}</b><span>דקות לק״מ</span></div>`:''}</div>
 <p>ריצה קלה: אפשר לדבר במשפטים מלאים.</p>${r.why.map(w=>`<p>${esc(w)}</p>`).join('')}
-<p class="note">ב-7 הימים האחרונים: ${r.wkCount} · היעד: ${esc(r.target)} בשבוע</p>
-<details class="sub"><summary>איך זה נקבע ומתי לרוץ</summary><p class="note">${r.pace?esc(r.src):'אין לי עדיין קצב בסיס. אחרי ריצה או שתיים אחשב קצב.'} שחייה קלה יכולה להחליף ריצה. עדיף לא לרוץ ביום שלפני אימון רגליים, ואם זה באותו יום, לרוץ אחרי ההרמות או בהפרש של כמה שעות.</p></details>`;
+<details class="sub"><summary>איך זה נקבע ומתי לרוץ</summary><p class="note">${r.pace?esc(r.src):'אין לי עדיין קצב בסיס. אחרי ריצה או שתיים אחשב קצב.'} עדיף לא לרוץ ביום שלפני אימון רגליים, ואם זה באותו יום, לרוץ אחרי ההרמות או בהפרש של כמה שעות.</p></details>`;
  const L=runList().slice(0,20);
- $('rlist').innerHTML=L.length?L.map(x=>`<div class="it"><details><summary><span class="t"><span>${x.type==='swim'?'שחייה':x.type==='other'?'אירובי':'ריצה'}</span><small>${heD(x.date)}</small></span><b class="q2">${[x.km?esc(x.km)+' ק״מ':'',x.min?esc(x.min)+' דק׳':''].filter(Boolean).join(' · ')}</b><i class="chev"></i></summary><div class="d"><span>${[x.type==='run'&&x.km>0&&x.min>0?paceTxt(x.min*60/x.km):'',x.eff?'קושי '+esc(x.eff)+' מתוך 5':'',x.app?esc(appN(x.app)):'',esc(x.note||'')].filter(Boolean).join(' · ')}</span><button type="button" class="dang" data-del="runs/${esc(x.id)}">מחיקה</button></div></details>${x.app&&!x.eff&&daysAgo(x.date)<=7?`<div class="chips" role="group" aria-label="כמה קשה היה?"><span class="note">כמה קשה היה?</span>${[1,2,3,4,5].map(v=>`<button type="button" data-reff="${v}" data-id="${esc(x.id)}">${v}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="note">עוד אין ריצות רשומות.</p>'}
+ $('rlist').innerHTML=L.length?L.map(x=>`<div class="it"><details><summary><span class="t"><span>${x.type==='swim'?'שחייה':x.type==='other'?'אירובי':'ריצה'}</span><small>${heD(x.date)}</small></span><b class="q2">${[x.km?(x.type==='swim'?mt(Math.round(x.km*1000)):esc(x.km)+' ק״מ'):'',x.min?esc(x.min)+' דק׳':''].filter(Boolean).join(' · ')}</b><i class="chev"></i></summary><div class="d"><span>${[x.type==='run'&&x.km>0&&x.min>0?paceTxt(x.min*60/x.km):'',x.type==='swim'&&x.t>0?mmss(x.t)+' ל-'+(x.td===400?400:100)+' מ׳':'',x.pool?'בריכה '+esc(x.pool):'',x.eff?'קושי '+esc(x.eff)+' מתוך 5':'',x.app?esc(appN(x.app)):'',esc(x.note||'')].filter(Boolean).join(' · ')}</span><button type="button" class="dang" data-del="runs/${esc(x.id)}">מחיקה</button></div></details>${x.app&&!x.eff&&daysAgo(x.date)<=7?`<div class="chips" role="group" aria-label="כמה קשה היה?"><span class="note">כמה קשה היה?</span>${[1,2,3,4,5].map(v=>`<button type="button" data-reff="${v}" data-id="${esc(x.id)}">${v}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="note">עוד אין ריצות רשומות.</p>'}
+// ---------- the weekly swim ----------
+// A swim saved from this card also keeps pool (25/50), wk (index in SWIM + 1), short, and t = seconds for td metres (100: average, 400: the test).
+let swShort=null;
+const swims=()=>runList().filter(r=>r.type==='swim'&&daysAgo(r.date)>=0),mt=m=>m.toLocaleString('en-US')+' מ׳';
+function swimRec(){const L=swims(),last=L[0],b=blockInfo(),pool=S.pool===50?50:25;
+ // the first swim (or the first after two months) is always number 1, whatever the week of the block
+ const wk=last&&daysAgo(last.date)<=60?b.wk:1,p=SWIM[wk-1],tired=!!last&&last.eff>=5&&!p.test,short=!p.test&&(swShort==null?tired:swShort),rows=[],ex=pool===50?5:0;
+ let m=300+200+100;rows.push(['חימום','200 מ׳ חתירה קלה, ואז 100 מ׳ גב']);rows.push(['טכניקה','4 × 50 מ׳, כל אחד קצת יותר מהיר','15 שנ׳ מנוחה']);
+ if(p.test){rows.push(['עיקרי','400 מ׳ חתירה על זמן, בקצב אחיד']);m+=400}
+ else{const[n,d,e,rest]=p.m,k=short?Math.round(n*2/3):n;rows.push(['עיקרי',`${k} × ${d} מ׳ חתירה`,`${rest+ex} שנ׳ מנוחה · מאמץ ${short?Math.min(6,+e):e} מתוך 10`]);m+=k*d;
+  if(p.x&&!short){rows.push(['ספרינטים',pool===50?`${p.x[0]} × 50 מ׳${p.x[1]}: חצי בריכה מהר, חצי קל`:`${p.x[0]} × 25 מ׳ מהר${p.x[1]}`,`${30+ex} שנ׳ מנוחה`]);m+=p.x[0]*pool}}
+ rows.push(['סיום','100 מ׳ קל']);
+ return{wk,p,pool,short,tired,rows,m,td:p.test?400:100,last}}
+// Upper-body work must meet rested shoulders: what matters most is the workout after the swim.
+function swimWhen(){const nx=nextDay(),l=sorted().filter(isDone).at(-1),up=k=>k[0]==='U',ago=l?daysAgo(l.date):99,n=esc(DAYS[nx].n);
+ if(l&&ago<=0)return`היום כבר עשית ${esc(DAYS[l.day].n)}. עדיף לשחות מחר${up(nx)?`, ואז יום מנוחה לפני ${n}`:''}.`;
+ if(up(nx))return`אפשר לשחות היום, אבל האימון הבא הוא ${n}. השאר יום מנוחה ביניהם, כדי להגיע אליו עם כתפיים רעננות.`;
+ return`יום טוב לשחות: האימון הבא הוא ${n}, והכתפיים ינוחו בו.${l&&up(l.day)&&ago===1?' אם הן תפוסות מאתמול, בחר בגרסה הקצרה.':''}`}
+function renderSwim(){const r=swimRec(),done=swims().find(x=>x.date===TODAY),ae=document.activeElement,keep=ae&&ae.id==='swt'?ae.value:$('swt')?$('swt').value:'';
+ const week=swims().some(x=>daysAgo(x.date)<7);
+ if(done){$('swb').innerHTML=`<p><b>נשמר ✓</b> ${done.km>0?mt(Math.round(done.km*1000)):''}${done.t>0?` · ${mmss(done.t)} ל-${done.td===400?400:100} מ׳`:''}</p>
+<p class="note">כמה קשה היה? 1 קל מאוד, 5 קשה מאוד</p><div class="chips" role="group" aria-label="כמה קשה היה?">${[1,2,3,4,5].map(v=>`<button type="button" data-reff="${v}" data-id="${esc(done.id)}" aria-pressed="${done.eff===v}">${v}</button>`).join('')}</div>${done.eff>=5?'<p class="note">קשה מאוד, אז השחייה הבאה תהיה קצרה יותר.</p>':''}`;return}
+ const pv=swims().find(x=>x.t>0&&(x.td===400?400:100)===r.td&&x.pool===r.pool);
+ $('swb').innerHTML=`${week?'<p class="note">כבר שחית השבוע. שחייה אחת מספיקה.</p>':''}<p><b>${esc(r.p.n)}</b> · ${mt(r.m)}</p>
+<div class="swo"><div class="chips" role="group" aria-label="אורך הבריכה">${[25,50].map(v=>`<button type="button" data-pool="${v}" aria-pressed="${r.pool===v}">בריכה ${v}</button>`).join('')}</div>${r.p.test?'':`<div class="chips"><button type="button" data-swshort aria-pressed="${r.short}">גרסה קצרה</button></div>`}</div>
+${r.tired&&r.short?'<p class="note">קוצרה, כי השחייה האחרונה הרגישה קשה מאוד.</p>':''}
+<ol class="swl">${r.rows.map(([a,t,x])=>`<li><span>${a}</span><b>${t}${x?`<small>${x}</small>`:''}</b></li>`).join('')}</ol>
+<p>${swimWhen()}</p>
+<label>${r.p.test?'זמן ל-400 מ׳':'זמן ממוצע ל-100 מ׳ (לא חובה)'}<input id="swt" placeholder="${r.p.test?'7:30':'1:50'}" value="${esc(keep)}"></label>${pv?`<p class="note">בפעם הקודמת בבריכה הזאת: ${mmss(pv.t)}</p>`:''}
+<div class="btns"><button type="button" data-swsave>שחיתי, לשמור</button></div>
+<details class="sub"><summary>איך זה משתלב עם בניית השריר</summary><p class="note">שחייה אחת בשבוע לכל היותר, במקום ריצה או בנוסף לה. היא בונה בעיקר כושר, בלי העומס של ריצה על הרגליים. את השריר בונים המשקולות.</p>
+<p class="note">${goal()==='cut'?'בחיטוב לא צריך להוסיף אוכל ביום שחייה.':'במקום ריצה: לא משנים באוכל. בנוסף לריצה: הוסף באותו יום כ-300 קלוריות.'} אם המשקלים באימוני העליון יורדים פעמיים ברצף, עבור לגרסה הקצרה או דלג על שבוע. כאב חד בכתף: עוצרים.</p></details>`}
+$('swim').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pool){if(!setLoaded)return;S={...S,pool:+b.dataset.pool};saveSettings();renderSwim();return}
+ if('swshort'in b.dataset){swShort=!swimRec().short;renderSwim();return}
+ if(!('swsave'in b.dataset)||b.disabled)return;if(!db){toast('השמירה עוד לא מחוברת.');return}
+ const r=swimRec(),v=$('swt').value.trim(),q=v.match(/^(\d{1,2})[:.](\d{2})$/);if(v&&(!q||+q[2]>59||!(+q[1]*60+ +q[2]))){toast('כתוב זמן בצורה '+(r.p.test?'7:30':'1:50'));return}
+ b.disabled=true;const d={date:TODAY,type:'swim',min:null,km:r.m/1000,eff:null,note:r.p.n+(r.short?', גרסה קצרה':''),ts:Date.now(),pool:r.pool,wk:r.wk,short:r.short};if(q){d.t=+q[1]*60+ +q[2];d.td=r.td}
+ try{await db.doc('runs/'+TODAY+'_swim_plan').set(d);swShort=null;toast('השחייה נשמרה ✓');setTimeout(()=>$('aero').scrollIntoView({block:'center'}),50)}catch(x){b.disabled=false;toast('לא נשמר. נסה שוב.')}});
+
 let eff=null;
 function effChips(){$('reff').innerHTML=[1,2,3,4,5].map(v=>`<button type="button" data-v="${v}" aria-pressed="${eff===v}">${v}</button>`).join('')}
 $('reff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;eff=eff===v?null:v;effChips()});
@@ -1154,7 +1215,7 @@ function renderHc(){const st=YN.health?YN.health():'none',a=hApps(),src=hSrc();$
  :`<p class="note">✓ ריצות נכנסות לבד מ-${esc(appN(src))}</p>`}
 $('hc').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.up){b.dataset.up==='apply'?YN.applyUpdate():YN.checkUpdate(true);return}if(b.dataset.hc){YN.setPref('hcasked',true);YN.ask(b.dataset.hc);return}
  if(b.dataset.src&&db){await db.doc('settings/health').set({...HS,src:b.dataset.src,savedAt:Date.now()});await hImport();renderHc()}});
-$('rlist').addEventListener('click',async e=>{const b=e.target.closest('[data-reff]'),r=b&&RUNS[b.dataset.id];if(r&&db)await db.doc('runs/'+b.dataset.id).set({...r,eff:+b.dataset.reff,savedAt:Date.now()})});
+$('v-run').addEventListener('click',async e=>{const b=e.target.closest('[data-reff]'),r=b&&RUNS[b.dataset.id];if(r&&db)await db.doc('runs/'+b.dataset.id).set({...r,eff:+b.dataset.reff,savedAt:Date.now()})});
 
 // ---------- me ----------
 function renderMe(){const g=goal();meVals();
@@ -1294,7 +1355,7 @@ function renderPlan(){const g=goal(),b=blockInfo(),fold=foldPlan(b);
 <p>מה שונה מקרוספיט: כאן כל סט הוא איטי ומבוקר עם טווח מלא, בלי קיפינג ובלי שעון. עוצרים חזרה או שתיים לפני כשל במקום לסחוט עוד חזרה, ונחים מספיק בין סטים, כי זה מה שבונה שריר. שבוע 1 הוא כיול גם למי שחזק, כי תרגילי הבידוד והמכונות חדשים לך.</p></div>
 <div class="card"><h3>מה משתנה לפי המטרה</h3><p>המטרה עכשיו: <b>${esc(GOALS[g].n)}</b>. משנים אותה בלשונית "הנתונים שלי".</p>
 <div class="scroll"><table class="stack"><thead><tr><th>מטרה</th><th>מה משתנה</th></tr></thead><tbody>${Object.values(GOALS).map(v=>`<tr><td>${esc(v.n)}</td><td>${esc(v.d)}</td></tr>`).join('')}</tbody></table></div></div>
-<div class="card"><h3>בלוק של 6 שבועות</h3><div class="scroll"><table class="stack"><thead><tr><th>שבוע</th><th>מה עושים</th><th>ריצה</th></tr></thead><tbody>${BLOCK.map((t,i)=>`<tr${i+1===b.wk?' style="font-weight:700"':''}><td>${i+1}${i+1===b.wk?' (עכשיו)':''}</td><td>${esc(t)}</td><td>${RUNPLAN[g][i]} דק׳</td></tr>`).join('')}</tbody></table></div></div>
+<div class="card"><h3>בלוק של 6 שבועות</h3><div class="scroll"><table class="stack"><thead><tr><th>שבוע</th><th>מה עושים</th><th>אירובי: ריצה או שחייה</th></tr></thead><tbody>${BLOCK.map((t,i)=>`<tr${i+1===b.wk?' style="font-weight:700"':''}><td>${i+1}${i+1===b.wk?' (עכשיו)':''}</td><td>${esc(t)}</td><td>ריצה ${RUNPLAN[g][i]} דק׳, או שחייה: ${esc(SWIM[i].n)}</td></tr>`).join('')}</tbody></table></div></div>
 ${ORDER.map(k=>{const d=DAYS[k];return`<div class="card" data-top="${k}"><h3>${esc(d.n)}</h3>${slotsIn(k,permOrd(k)).map(sl=>{const id=slotEx(k,sl),t=tgt(sl,id,b.wk,g);return`<div class="pr">${thumb(id)}<div class="nm">${esc(LIB[id].n)}${id!==sl.d?' (הוחלף)':''}<small>RIR ${rng(t.lo,t.hi)} · מנוחה ${mmss(t.rest)}</small></div><span class="q2">${t.s} × ${rng(t.a,t.b)}</span></div>`}).join('')}</div>`}).join('')}
 <div class="card"><h3>כמה עבודה מקבל כל שריר</h3><p>סטים קשים לכל שריר בסבב אחד של ארבעת האימונים, כלומר בערך שבוע כשמתאמנים 4 פעמים. סט עקיף נספר כחצי, למשל יד אחורית בלחיצת חזה. האזור הירוק הוא טווח היעד. מתעדכן לפי המטרה ולפי התרגילים שהחלפת.</p>
 ${volHTML(g)}
@@ -1306,7 +1367,8 @@ ${volHTML(g)}
 <li><b>טווח תנועה ומתיחה:</b> תרגילים שעובדים את השריר במצב מוארך בונים יותר. לכן יש פשיטת מרפק מעל הראש, כפיפת מרפק על ספסל משופע, כפיפת ברך בישיבה בשני אימוני הרגליים, סקוואט בולגרי ודדליפט רומני.</li>
 <li><b>איזון:</b> משיכה מול לחיצה בערך 1:1 לטובת הכתפיים. לכתף האמצעית ולכתף האחורית יש עבודה ישירה בכל סבב, כי הן מקבלות מעט מהתרגילים הגדולים והן שקובעות את רוחב הכתפיים.</li>
 <li><b>סופרסטים:</b> זוגות של שרירים שלא מפריעים אחד לשני (יד אחורית ויד קדמית, שוק ומקרבי ירך, כתף אחורית וחזה) מקצרים את האימון בלי לפגוע בתוצאה. התרגילים הכבדים נשארים בסטים רגילים עם מנוחה מלאה.</li>
-<li><b>ריצה:</b> ריצה קלה של 20 עד 40 דקות לא פוגעת בבניית שריר. עדיף לא באותו יום עם תחתון, או לפחות 6 שעות אחריו.</li></ul>
+<li><b>ריצה:</b> ריצה קלה של 20 עד 40 דקות לא פוגעת בבניית שריר. עדיף לא באותו יום עם תחתון, או לפחות 6 שעות אחריו.</li>
+<li><b>שחייה:</b> פעם בשבוע, במקום ריצה או בנוסף לריצה קלה אחת. היא חוסכת עומס מהרגליים אבל מעייפת כתפיים וגב, ולכן לא שוחים ביום שלפני אימון עליון. בשבוע 5, הכבד במשקולות, השחייה קלה יותר.</li></ul>
 <p class="note">מקורות עיקריים: Pelland ועמיתים 2024 על נפח ותדירות, Refalo ועמיתים 2024 על כשל, Maeo ועמיתים 2021 ו-2023 על כפיפת ברך בישיבה ופשיטה מעל הראש, Wolf ועמיתים 2023 על אימון במתיחה, Schumann ועמיתים 2022 על שילוב ריצה וכוח.</p></div>
 <div class="card"><h3>חימום</h3><p>5 דקות אופניים או חתירה קלה. לפני התרגיל הראשון: 2 עד 3 סטי חימום עולים (למשל 50%, 70%, 85% ממשקל העבודה) עם מעט חזרות. המשקלים מחושבים במסך של התרגיל הראשון. סטי חימום לא רושמים.</p></div>
 <p class="note">היומן הזה הוא האפליקציה בטלפון. ההסברים והמקורות המלאים נמצאים <a href="https://claude.ai/artifact/A1wNTW5HCebgXVnVbfJ55Y" target="_blank" rel="noopener">במסמך התוכנית</a>. כשהמסמך והעמוד שונים, העמוד מעודכן יותר.</p>`;fold()}

@@ -131,4 +131,24 @@ with sync_playwright() as p:
     g=nut([(n,round(78-n*.04,2)) for n in range(0,28,3)],nut=me);ui('a good pace changes nothing',g.locator('[data-nutadj]').count()==0)
     g=nut(flat,nut=me,goal='cut');ui('cutting lowers the calories and asks for less',g.evaluate("nutTarget().kcal")==2200 and g.get_attribute('[data-nutadj]','data-nutadj')=='-200')
     g.click('#prim');g.wait_for_timeout(300);ui('hidden during a workout',g.locator('#nut').is_hidden())
+    # the weekly swim: first swim, pool length, short version, when to swim, saving, effort, the test
+    def sw(docs,**st):
+        c=b.new_context(viewport=dict(width=384,height=800));g=c.new_page();g.on('pageerror',lambda e:er.append(str(e)));c.route('**/*',rt)
+        c.add_init_script(MOCK.replace(json.dumps(json.dumps(seed)),json.dumps(json.dumps({'settings/main':st,**docs}))));g.goto('https://yoman.local/index.html');g.wait_for_timeout(500);g.click('a[href="#run"]');g.click('[data-aer=swim]');return g
+    W=lambda:g.inner_text('#swim').replace('\n',' ');DB=lambda:g.evaluate('JSON.parse(YNative.all())')
+    swam=lambda n,**k:{'runs/s%d'%n:dict(date=D(n),type='swim',min=35,km=1.2,eff=3,note='',ts=1,**k)}
+    done=lambda *ds:{'sessions/'+D(n)+'_'+d:{**old(n,{}),'id':D(n)+'_'+d,'day':d,'ex':dict(x=dict(ex='bench',sets=s2((60,8))))} for n,d in ds}
+    six=lambda k,last=2:done(*[(last+2*(k-1-i),['UA','LA','UB','LB'][i%4]) for i in range(k)])
+    g=sw({});g.click('[data-aer=run]');ui('run or swim: one of them is enough',g.locator('#runrec').is_visible() and g.locator('#swim').is_hidden() and 'אחת מספיקה' in g.inner_text('#aerh'));shot('w0');g.click('[data-aer=swim]');ui('the switch shows the swim',g.locator('#runrec').is_hidden() and g.locator('#swim').is_visible());a=W();print(a);shot('w1');ui('first swim',all(x in a for x in ('1,200 מ׳','6 × 100 מ׳','מאמץ 7 מתוך 10','20 שנ׳','4 × 50 מ׳')) and g.evaluate('document.documentElement.scrollWidth')==384)
+    g.click('[data-pool="50"]');P();ui('a 50 m pool rests longer','25 שנ׳' in W());g.click('[data-swshort]');ui('short version','4 × 100 מ׳' in W() and 'מאמץ 6' in W() and '1,000 מ׳' in W());g.click('[data-swshort]')
+    g.fill('#swt','150');g.click('[data-swsave]');P();ui('a wrong time is refused',not any(k.startswith('runs/') for k in DB()));g.fill('#swt','1:52');g.click('[data-swsave]');g.wait_for_timeout(700);x=DB();r=x['runs/'+T+'_swim_plan'];shot('w2');ui('the effort question is on the screen',(lambda b:b['y']>60 and b['y']<680)(g.locator('#swim [data-reff="5"]').bounding_box()))
+    ui('swim saved with its details',r['km']==1.2 and r['t']==112 and r['pool']==50 and r['wk']==1 and x['settings/main']['pool']==50 and 'תוספת, לא חובה' in g.inner_text('#aerh') and '1,200 מ׳' in g.inner_text('#rlist'))
+    g.click('#swim [data-reff="5"]');P();ui('effort from the card',DB()['runs/'+T+'_swim_plan']['eff']==5 and 'קצרה יותר' in W());g.click('#rlist summary');g.click('#rlist [data-del]');g.click('#rlist [data-del]');P();ui('deleting brings the plan back','6 × 100' in W())
+    g=sw({**six(13),**swam(8)});ui('week 4 sprints, 25 m','10 × 50 מ׳' in W() and '4 × 25 מ׳ מהר בראש מורם' in W() and '1,200 מ׳' in W());g.click('[data-pool="50"]');ui('and 50 m','חצי בריכה מהר' in W() and '1,300 מ׳' in W())
+    g=sw({**swam(2),'runs/r':dict(date=D(1),type='run',min=30,km=5,eff=2,note='',ts=2)});ui('a run and a swim fill the week','הגעת ליעד' in g.inner_text('#aerh'))
+    g=sw(swam(1),goal='cut');ui('cutting asks for more, in any mix','שילוב' in g.inner_text('#aerh'))
+    g=sw({**six(13),'runs/h':dict(date=D(8),type='swim',min=35,km=1.2,eff=5,note='',ts=1)});ui('shorter after a very hard swim','7 × 50 מ׳' in W() and 'קוצרה' in W() and 'ספרינטים' not in W())
+    g=sw({**six(21),**swam(40,pool=25,t=450,td=400)});shot('w3');ui('week 6 is the test, against the same pool','400 מ׳ חתירה על זמן' in W() and '7:30' in W() and g.locator('[data-swshort]').count()==0)
+    g=sw({**six(21),**swam(90)});ui('back to number 1 after two months','6 × 100' in W())
+    for ds,want in (([(1,'UA')],'יום טוב לשחות'),([(1,'LB')],'השאר יום מנוחה'),([(0,'LA')],'עדיף לשחות מחר')):g=sw(done(*ds));ui('when to swim: '+want,want in W())
     print('errors',er,'external',bad,g.evaluate('document.documentElement.scrollWidth'))
